@@ -12,7 +12,8 @@ import {
   Sparkles, 
   Info, 
   Lock,
-  Headphones
+  Headphones,
+  Compass
 } from 'lucide-react';
 import { audioEngine } from '../../utils/audioEngine';
 
@@ -38,9 +39,10 @@ export default function Navbar({ currentRoute, onNavigate, onOpenCrisis }) {
   const navLinks = [
     { id: 'home', label: 'Home' },
     { id: 'crisis', label: 'Crisis Support', isEmergency: true },
-    { id: 'journal', label: 'Check-In & Journal' },
-    { id: 'tools', label: 'Wellbeing Tools' },
-    { id: 'helplines', label: 'Helpline Directory' },
+    { id: 'journal', label: 'Check-In' },
+    { id: 'tools', label: 'Somatic Tools' },
+    { id: 'lifestyle', label: 'Student Life & Habits' },
+    { id: 'helplines', label: 'Helplines' },
     { id: 'resources', label: 'Guides & Stories' },
     { id: 'about', label: 'About' },
   ];
@@ -72,7 +74,7 @@ export default function Navbar({ currentRoute, onNavigate, onOpenCrisis }) {
           {/* Logo & Warm Identity */}
           <button
             onClick={() => handleNavigate('home')}
-            className="flex items-center space-x-3 text-left group focus:outline-none"
+            className="flex items-center space-x-3 text-left group focus:outline-none shrink-0"
           >
             <div className="w-11 h-11 rounded-2xl bg-terracotta-500 flex items-center justify-center text-cream-50 shadow-warm-sm group-hover:scale-105 transition-transform duration-200">
               <Heart className="w-6 h-6 fill-cream-100 text-cream-100" />
@@ -88,7 +90,7 @@ export default function Navbar({ currentRoute, onNavigate, onOpenCrisis }) {
           </button>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center space-x-1" aria-label="Main Navigation">
+          <nav className="hidden lg:flex items-center space-x-0.5 xl:space-x-1" aria-label="Main Navigation">
             {navLinks.map((link) => {
               const isActive = currentRoute === link.id;
               if (link.isEmergency) {
@@ -96,13 +98,13 @@ export default function Navbar({ currentRoute, onNavigate, onOpenCrisis }) {
                   <button
                     key={link.id}
                     onClick={() => handleNavigate(link.id)}
-                    className={`px-3 py-2 rounded-xl text-sm font-semibold transition-warm flex items-center space-x-1.5 ${
+                    className={`px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold transition-warm flex items-center space-x-1.5 ${
                       isActive 
                         ? 'bg-terracotta-500 text-cream-50 shadow-warm-sm' 
                         : 'text-terracotta-700 bg-peach-100/80 hover:bg-peach-200/80'
                     }`}
                   >
-                    <ShieldAlert className="w-4 h-4 text-terracotta-600" />
+                    <ShieldAlert className="w-3.5 h-3.5 text-terracotta-600" />
                     <span>{link.label}</span>
                   </button>
                 );
@@ -111,7 +113,7 @@ export default function Navbar({ currentRoute, onNavigate, onOpenCrisis }) {
                 <button
                   key={link.id}
                   onClick={() => handleNavigate(link.id)}
-                  className={`px-3 py-2 rounded-xl text-sm font-medium transition-warm ${
+                  className={`px-2.5 xl:px-3 py-2 rounded-xl text-xs xl:text-sm font-medium transition-warm ${
                     isActive
                       ? 'text-terracotta-700 bg-peach-100/90 font-semibold'
                       : 'text-cocoa-600 hover:text-cocoa-900 hover:bg-cream-200/60'
@@ -124,7 +126,7 @@ export default function Navbar({ currentRoute, onNavigate, onOpenCrisis }) {
           </nav>
 
           {/* Right Header Actions: Quick Soundscape & Crisis CTA */}
-          <div className="hidden sm:flex items-center space-x-3">
+          <div className="hidden sm:flex items-center space-x-2.5">
             {/* Quick Calm Sound dropdown/button */}
             <div className="relative group">
               <button
@@ -192,9 +194,9 @@ export default function Navbar({ currentRoute, onNavigate, onOpenCrisis }) {
             {/* Emergency Hotline Button */}
             <button
               onClick={onOpenCrisis}
-              className="px-4 py-2.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-cream-50 font-semibold text-xs sm:text-sm shadow-warm-sm hover:shadow-glow-terracotta transition-warm flex items-center space-x-2"
+              className="px-3.5 py-2.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-cream-50 font-semibold text-xs sm:text-sm shadow-warm-sm hover:shadow-glow-terracotta transition-warm flex items-center space-x-1.5"
             >
-              <PhoneCall className="w-4 h-4 animate-bounce" />
+              <PhoneCall className="w-3.5 h-3.5 animate-bounce" />
               <span>Get Crisis Help</span>
             </button>
           </div>

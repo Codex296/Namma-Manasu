@@ -100,35 +100,40 @@ export default function Footer({ onNavigate, onOpenCrisis }) {
             </ul>
           </div>
 
-          {/* Student Tools */}
+          {/* Student Lifestyle & Wellbeing */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-peach-200 mb-4">
-              Wellbeing & Reflection
+              Student Life & Habits
             </h4>
             <ul className="space-y-2.5 text-xs text-cocoa-200">
               <li>
-                <button onClick={() => onNavigate('journal')} className="hover:text-cream-50 transition">
-                  Emotional Check-in
+                <button onClick={() => onNavigate('lifestyle')} className="hover:text-cream-50 transition">
+                  Study-Life Balance Planner
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('journal')} className="hover:text-cream-50 transition">
-                  Private Guided Journal
+                <button onClick={() => onNavigate('lifestyle')} className="hover:text-cream-50 transition">
+                  Digital Wellbeing & Screen Mirror
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('lifestyle')} className="hover:text-cream-50 transition">
+                  Wellness Micro-Cards
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('lifestyle')} className="hover:text-cream-50 transition">
+                  Student Survival Toolkits
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('lifestyle')} className="hover:text-cream-50 transition">
+                  Daily Rhythm & Hostel Nutrition
                 </button>
               </li>
               <li>
                 <button onClick={() => onNavigate('tools')} className="hover:text-cream-50 transition">
-                  Box Breathing Pacer
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('tools')} className="hover:text-cream-50 transition">
-                  5-4-3-2-1 Sensory Grounding
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('tools')} className="hover:text-cream-50 transition">
-                  Thought Defuser & Timer
+                  Box Breathing & Somatic Tools
                 </button>
               </li>
             </ul>
@@ -164,27 +169,27 @@ export default function Footer({ onNavigate, onOpenCrisis }) {
           </div>
         </div>
 
-        {/* 4-Developer Architecture Banner */}
+        {/* Modular Architecture Banner */}
         <div className="mt-12 pt-8 border-t border-cocoa-800">
           <p className="text-[11px] font-semibold text-peach-200/90 uppercase tracking-wider mb-3">
             Modular Architecture Prepared for 4-Developer Independent Expansion:
           </p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs text-cocoa-300">
             <div className="p-3 bg-cocoa-800/60 rounded-xl border border-cocoa-700/60">
-              <span className="text-terracotta-400 font-bold block mb-1">Developer 1</span>
+              <span className="text-terracotta-400 font-bold block mb-1">Pillar 1</span>
               <span>Crisis Support & Lifelines</span>
             </div>
             <div className="p-3 bg-cocoa-800/60 rounded-xl border border-cocoa-700/60">
-              <span className="text-lavender-soft font-bold block mb-1">Developer 2</span>
+              <span className="text-lavender-soft font-bold block mb-1">Pillar 2</span>
               <span>Emotional Check-in & Journal</span>
             </div>
             <div className="p-3 bg-cocoa-800/60 rounded-xl border border-cocoa-700/60">
-              <span className="text-sage-soft font-bold block mb-1">Developer 3</span>
+              <span className="text-sage-soft font-bold block mb-1">Pillar 3</span>
               <span>Somatic Tools & Soundscapes</span>
             </div>
             <div className="p-3 bg-cocoa-800/60 rounded-xl border border-cocoa-700/60">
-              <span className="text-rose-soft font-bold block mb-1">Developer 4</span>
-              <span>Helpline Directory & Stories</span>
+              <span className="text-rose-soft font-bold block mb-1">Pillar 4</span>
+              <span>Student Life, Habits & Stories</span>
             </div>
           </div>
         </div>

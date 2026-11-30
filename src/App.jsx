@@ -9,6 +9,7 @@ import HomePage from './modules/home/HomePage';
 import CrisisSupportPage from './modules/crisis/CrisisSupportPage';
 import JournalPage from './modules/journal/JournalPage';
 import WellbeingToolsPage from './modules/tools/WellbeingToolsPage';
+import StudentLifestylePage from './modules/lifestyle/StudentLifestylePage';
 import HelplineDirectoryPage from './modules/resources/HelplineDirectoryPage';
 import ArticlesAndStoriesPage from './modules/resources/ArticlesAndStoriesPage';
 import AboutPage from './pages/AboutPage';
@@ -54,6 +55,9 @@ export default function App() {
         )}
         {currentRoute === 'tools' && (
           <WellbeingToolsPage onNavigate={handleNavigate} onOpenCrisis={handleOpenCrisis} />
+        )}
+        {currentRoute === 'lifestyle' && (
+          <StudentLifestylePage onNavigate={handleNavigate} onOpenCrisis={handleOpenCrisis} />
         )}
         {currentRoute === 'helplines' && (
           <HelplineDirectoryPage onNavigate={handleNavigate} onOpenCrisis={handleOpenCrisis} />

@@ -15,7 +15,11 @@ import {
   ChevronRight,
   BookOpen,
   Smile,
-  AlertTriangle
+  AlertTriangle,
+  Smartphone,
+  Clock,
+  Moon,
+  Sun
 } from 'lucide-react';
 import { BRAND } from '../../constants/tokens';
 import { MOOD_LEVELS } from '../../constants/promptsData';
@@ -61,19 +65,19 @@ export default function HomePage({ onNavigate, onOpenCrisis }) {
               </button>
 
               <button
-                onClick={() => onNavigate('journal')}
+                onClick={() => onNavigate('lifestyle')}
                 className="px-6 py-4 rounded-2xl bg-white hover:bg-peach-50 text-cocoa-800 font-bold text-sm sm:text-base border border-peach-200 shadow-warm-sm transition flex items-center space-x-2"
               >
-                <BookHeart className="w-5 h-5 text-terracotta-500" />
-                <span>Private Check-In</span>
+                <Compass className="w-5 h-5 text-terracotta-500" />
+                <span>Student Life & Habits</span>
               </button>
 
               <button
-                onClick={() => onNavigate('tools')}
-                className="px-5 py-4 rounded-2xl bg-sage-light hover:bg-sage-soft text-sage-dark font-bold text-sm sm:text-base border border-sage-soft transition flex items-center space-x-2"
+                onClick={() => onNavigate('journal')}
+                className="px-5 py-4 rounded-2xl bg-peach-100 hover:bg-peach-200 text-cocoa-800 font-bold text-sm sm:text-base border border-peach-200 transition flex items-center space-x-2"
               >
-                <Wind className="w-5 h-5" />
-                <span>Grounding Breath</span>
+                <BookHeart className="w-5 h-5 text-terracotta-600" />
+                <span>Private Check-In</span>
               </button>
             </div>
 
@@ -216,6 +220,51 @@ export default function HomePage({ onNavigate, onOpenCrisis }) {
             >
               View All Helplines →
             </button>
+          </div>
+        </div>
+      </section>
+
+      {/* NEW: Feature Spotlight for Student Lifestyle, Digital Wellbeing & Daily Rhythm */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-gradient-to-br from-cream-50 via-white to-peach-50 rounded-3xl p-8 sm:p-12 border-2 border-peach-200 shadow-warm-md">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-8 space-y-4">
+              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-sage-light text-sage-dark text-xs font-semibold">
+                <Compass className="w-4 h-4" />
+                <span>Restorative Student Lifestyle Architecture</span>
+              </div>
+              <h2 className="text-2xl sm:text-4xl font-display font-bold text-cocoa-800 leading-tight">
+                Study-Life Balance, Digital Wellbeing & Daily Rhythm
+              </h2>
+              <p className="text-xs sm:text-sm text-cocoa-600 leading-relaxed max-w-2xl">
+                Real solutions for real college hurdles: an interactive 24-hour balance planner with biological sleep protection, 
+                a screen time awareness mirror, 15-second doomscroll interrupters, native iOS/Android focus setup guides, 
+                and low-budget hostel nutrition hacks.
+              </p>
+              <div className="flex flex-wrap gap-2 pt-2">
+                <span className="text-[11px] font-bold px-3 py-1 rounded-lg bg-peach-100 text-terracotta-700">
+                  ✓ Humane 24h Planner
+                </span>
+                <span className="text-[11px] font-bold px-3 py-1 rounded-lg bg-sage-light text-sage-dark">
+                  ✓ Screen-Time Mirror
+                </span>
+                <span className="text-[11px] font-bold px-3 py-1 rounded-lg bg-lavender-light text-lavender-dark">
+                  ✓ Curated Micro-Lessons
+                </span>
+                <span className="text-[11px] font-bold px-3 py-1 rounded-lg bg-cream-200 text-cocoa-800">
+                  ✓ Exam Survival Toolkits
+                </span>
+              </div>
+            </div>
+            <div className="lg:col-span-4 flex justify-start lg:justify-end">
+              <button
+                onClick={() => onNavigate('lifestyle')}
+                className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-cream-50 font-bold text-sm shadow-warm-md flex items-center justify-center space-x-2 transition transform hover:-translate-y-0.5"
+              >
+                <span>Explore Student Lifestyle Hub</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
       </section>
