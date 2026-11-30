@@ -1,0 +1,302 @@
+import React, { useState } from 'react';
+import { 
+  BookOpen, 
+  Heart, 
+  Sparkles, 
+  Clock, 
+  Calendar, 
+  Search, 
+  X, 
+  ArrowRight, 
+  AlertCircle,
+  Share2,
+  Tag
+} from 'lucide-react';
+import { ARTICLES_DATA, ARTICLE_TOPICS } from '../../constants/articlesData';
+import { STORIES_DATA } from '../../constants/storiesData';
+
+export default function ArticlesAndStoriesPage({ onNavigate, onOpenCrisis }) {
+  const [activeTab, setActiveTab] = useState('articles'); // 'articles' | 'stories'
+  const [selectedTopic, setSelectedTopic] = useState('All Guides');
+  const [searchQuery, setSearchQuery] = useState('');
+  
+  // Modal reading state
+  const [readingItem, setReadingItem] = useState(null);
+
+  const filteredArticles = ARTICLES_DATA.filter((a) => {
+    const matchesTopic = selectedTopic === 'All Guides' || a.category === selectedTopic;
+    const matchesSearch = 
+      a.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      a.summary.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesTopic && matchesSearch;
+  });
+
+  const filteredStories = STORIES_DATA.filter((s) => {
+    return (
+      s.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      s.authorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      s.tags.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase()))
+    );
+  });
+
+  return (
+    <div className="py-8 sm:py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12 animate-fadeIn">
+      
+      {/* Header */}
+      <section className="space-y-4">
+        <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-peach-100 text-terracotta-700 text-xs font-semibold">
+          <BookOpen className="w-4 h-4" />
+          <span>Student Voices & Awareness Sanctuary</span>
+        </div>
+        <h1 className="text-3xl sm:text-4xl font-display font-bold text-cocoa-800">
+          Knowledge, Lived Experiences & Compassionate Guides
+        </h1>
+        <p className="text-sm sm:text-base text-cocoa-600 max-w-3xl leading-relaxed">
+          Written by student counselors and peers who have walked through dark semesters of backlogs, burnout, loneliness, and recovery. 
+          Real insights, no toxic positivity.
+        </p>
+      </section>
+
+      {/* Tab Switcher */}
+      <div className="flex border-b border-peach-200">
+        <button
+          onClick={() => setActiveTab('articles')}
+          className={`py-3 px-6 text-sm font-bold border-b-2 transition-all ${
+            activeTab === 'articles'
+              ? 'border-terracotta-500 text-terracotta-700 bg-peach-100/40 rounded-t-xl'
+              : 'border-transparent text-cocoa-500 hover:text-cocoa-800'
+          }`}
+        >
+          Mental Wellness Guides ({ARTICLES_DATA.length})
+        </button>
+        <button
+          onClick={() => setActiveTab('stories')}
+          className={`py-3 px-6 text-sm font-bold border-b-2 transition-all ${
+            activeTab === 'stories'
+              ? 'border-terracotta-500 text-terracotta-700 bg-peach-100/40 rounded-t-xl'
+              : 'border-transparent text-cocoa-500 hover:text-cocoa-800'
+          }`}
+        >
+          Lived Student Stories ({STORIES_DATA.length})
+        </button>
+      </div>
+
+      {/* --- TAB 1: ARTICLES --- */}
+      {activeTab === 'articles' && (
+        <section className="space-y-8">
+          {/* Search & Topic Filters */}
+          <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
+            <div className="relative w-full md:w-80">
+              <Search className="w-4 h-4 text-cocoa-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search articles..."
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-peach-200 text-xs sm:text-sm focus:ring-2 focus:ring-terracotta-300 focus:outline-none"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-2 w-full md:w-auto">
+              {ARTICLE_TOPICS.map((topic) => (
+                <button
+                  key={topic}
+                  onClick={() => setSelectedTopic(topic)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+                    selectedTopic === topic
+                      ? 'bg-terracotta-500 text-cream-50'
+                      : 'bg-peach-100/60 hover:bg-peach-200/80 text-cocoa-700'
+                  }`}
+                >
+                  {topic}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Articles Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {filteredArticles.map((article) => (
+              <article
+                key={article.id}
+                className="bg-white rounded-3xl p-6 sm:p-8 border border-peach-200 shadow-warm-sm hover:shadow-warm-md transition-all flex flex-col justify-between"
+              >
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between text-xs text-cocoa-400">
+                    <span className="px-2.5 py-1 rounded-md bg-peach-100 text-terracotta-700 font-bold text-[11px]">
+                      {article.category}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5" />
+                      {article.readTime}
+                    </span>
+                  </div>
+
+                  <h3 className="text-xl font-display font-bold text-cocoa-800 leading-snug">
+                    {article.title}
+                  </h3>
+
+                  <p className="text-xs sm:text-sm text-cocoa-600 leading-relaxed">
+                    {article.summary}
+                  </p>
+
+                  <div className="pt-2">
+                    <span className="text-[11px] font-bold text-cocoa-700 uppercase tracking-wider block mb-1">
+                      Key Takeaway:
+                    </span>
+                    <p className="text-xs text-cocoa-500 italic bg-cream-50 p-3 rounded-xl border border-peach-100">
+                      "{article.takeaways[0]}"
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-6 border-t border-peach-100 mt-6 flex items-center justify-between">
+                  <span className="text-xs text-cocoa-400">{article.author}</span>
+                  <button
+                    onClick={() => setReadingItem({ ...article, type: 'article' })}
+                    className="text-xs font-bold text-terracotta-600 hover:text-terracotta-700 flex items-center space-x-1 group"
+                  >
+                    <span>Read Full Guide</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* --- TAB 2: LIVED STORIES --- */}
+      {activeTab === 'stories' && (
+        <section className="space-y-8">
+          <div className="p-4 rounded-2xl bg-lavender-light/60 border border-lavender-soft/60 flex items-center space-x-3 text-xs text-cocoa-700">
+            <AlertCircle className="w-5 h-5 text-lavender-dark shrink-0" />
+            <p>
+              <strong>Trigger Advisory:</strong> These peer stories reflect genuine experiences with severe anxiety, academic failure, and suicidal thoughts, with an emphasis on recovery and the lifelines that helped them through.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {filteredStories.map((story) => (
+              <article
+                key={story.id}
+                className="bg-white rounded-3xl p-6 sm:p-7 border border-peach-200 shadow-warm-sm hover:shadow-warm-md transition-all flex flex-col justify-between"
+              >
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between text-xs text-cocoa-400">
+                    <span className="font-semibold text-cocoa-700">{story.city}</span>
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5" />
+                      {story.readTime}
+                    </span>
+                  </div>
+
+                  <h3 className="text-xl font-display font-bold text-cocoa-800 leading-snug">
+                    {story.title}
+                  </h3>
+
+                  <p className="text-xs text-terracotta-600 font-semibold">
+                    By {story.authorName} • {story.faculty}
+                  </p>
+
+                  <p className="text-xs text-cocoa-600 leading-relaxed italic">
+                    "{story.preview}"
+                  </p>
+
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {story.tags.map((t, i) => (
+                      <span key={i} className="text-[10px] px-2 py-0.5 rounded-md bg-cream-100 text-cocoa-700 border border-peach-100">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-6 border-t border-peach-100 mt-6">
+                  <button
+                    onClick={() => setReadingItem({ ...story, type: 'story' })}
+                    className="w-full py-2.5 px-4 rounded-xl bg-peach-100 hover:bg-peach-200 text-cocoa-800 text-xs font-bold transition flex items-center justify-center space-x-1.5"
+                  >
+                    <span>Read Peer Story</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Reading Modal */}
+      {readingItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-cocoa-900/60 backdrop-blur-sm animate-fadeIn">
+          <div className="relative w-full max-w-3xl bg-cream-100 rounded-3xl shadow-warm-lg border border-terracotta-200 overflow-hidden max-h-[90vh] flex flex-col text-cocoa-800">
+            {/* Modal Header */}
+            <div className="p-6 bg-white border-b border-peach-200 flex items-center justify-between">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-terracotta-600 block">
+                  {readingItem.category || readingItem.faculty}
+                </span>
+                <h2 className="text-xl sm:text-2xl font-display font-bold text-cocoa-800">
+                  {readingItem.title}
+                </h2>
+              </div>
+              <button
+                onClick={() => setReadingItem(null)}
+                aria-label="Close reading modal"
+                className="p-2 rounded-full hover:bg-cream-200 text-cocoa-500 hover:text-cocoa-800 transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-6 sm:p-8 overflow-y-auto space-y-6 text-cocoa-700 text-sm leading-relaxed whitespace-pre-line">
+              {readingItem.triggerWarning && (
+                <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-900">
+                  <strong>Trigger Warning:</strong> {readingItem.triggerWarning}
+                </div>
+              )}
+
+              {readingItem.fullStory || readingItem.content}
+
+              {readingItem.takeaways && (
+                <div className="p-5 rounded-2xl bg-cream-50 border border-peach-200 space-y-2">
+                  <h4 className="font-bold text-cocoa-800 text-sm">Key Practical Takeaways:</h4>
+                  <ul className="list-disc list-inside space-y-1 text-xs text-cocoa-600">
+                    {readingItem.takeaways.map((t, idx) => (
+                      <li key={idx}>{t}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {readingItem.reflectionMessage && (
+                <div className="p-4 rounded-2xl bg-sage-light text-cocoa-800 text-xs italic border border-sage-soft">
+                  "{readingItem.reflectionMessage}"
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="p-4 bg-white border-t border-peach-200 flex items-center justify-between">
+              <span className="text-xs text-cocoa-500">
+                Need someone to talk to right now?
+              </span>
+              <button
+                onClick={() => {
+                  setReadingItem(null);
+                  onOpenCrisis();
+                }}
+                className="px-4 py-2 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-cream-50 text-xs font-bold transition"
+              >
+                Open Crisis Lifelines
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}

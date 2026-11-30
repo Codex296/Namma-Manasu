@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --cream-bg: #FFF8F0;
+    --peach-soft: #F5D6C6;
+    --terracotta-main: #C87558;
+    --rose-muted: #D99A9A;
+    --lavender-muted: #B8A6CC;
+    --cocoa-deep: #45352F;
+    --sage-muted: #A9B9A0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #FFF8F0;
+    color: #45352F;
+  }
+
+  body {
+    background-color: #FFF8F0;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #45352F;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Fraunces', Georgia, serif;
+    letter-spacing: -0.015em;
+  }
+}
+
+/* Custom Scrollbar in soothing terracotta and cream */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FFF8F0;
+}
+::-webkit-scrollbar-thumb {
+  background: #EABFAe;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C87558;
+}
+
+/* Focus styles for keyboard accessibility */
+:focus-visible {
+  outline: 2px solid #C87558;
+  outline-offset: 2px;
+}
+
+/* Subtle organic grain overlay for a warm, gentle paper texture feel */
+.bg-grain {
+  background-image: radial-gradient(rgba(69, 53, 47, 0.04) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Soft transition utilities */
+.transition-warm {
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Pulse animation for breathing circle */
+@keyframes breathingPulse {
+  0%, 100% {
+    transform: scale(0.9);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 1;
+  }
+}
+
+.animate-breathing {
+  animation: breathingPulse 8s ease-in-out infinite;
+}
