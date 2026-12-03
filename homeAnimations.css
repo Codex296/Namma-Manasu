@@ -1,0 +1,94 @@
+/* Homepage-scoped animations for NAMMA MANASU.
+ * Kept isolated under src/modules/home/ so shared index.css and tailwind.config.js remain untouched.
+ */
+
+@keyframes nmFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes nmSoftFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) scale(1.03);
+  }
+}
+
+@keyframes nmBreathHalo {
+  0%, 100% {
+    transform: scale(0.97);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.85;
+  }
+}
+
+/* Also polyfills animate-fadeIn used on HomePage without altering shared tailwind.config.js */
+.animate-fadeIn,
+.nm-fade-up {
+  animation: nmFadeIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.nm-delay-1 {
+  animation-delay: 80ms;
+}
+
+.nm-delay-2 {
+  animation-delay: 160ms;
+}
+
+.nm-delay-3 {
+  animation-delay: 240ms;
+}
+
+.nm-delay-4 {
+  animation-delay: 320ms;
+}
+
+.nm-blob-float {
+  animation: nmSoftFloat 9s ease-in-out infinite;
+}
+
+.nm-blob-float-delayed {
+  animation: nmSoftFloat 11s ease-in-out 2s infinite;
+}
+
+.nm-breath-halo {
+  animation: nmBreathHalo 8s ease-in-out infinite;
+}
+
+.nm-card-lift {
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.28s ease;
+}
+
+.nm-card-lift:hover {
+  transform: translateY(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fadeIn,
+  .nm-fade-up,
+  .nm-blob-float,
+  .nm-blob-float-delayed,
+  .nm-breath-halo {
+    animation: none !important;
+  }
+
+  .nm-card-lift,
+  .nm-card-lift:hover {
+    transition: none !important;
+    transform: none !important;
+  }
+}
