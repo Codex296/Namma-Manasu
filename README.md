@@ -1,96 +1,103 @@
-# NAMMA MANASU 🕊️
+# NAMMA MANASU
+
 > *"A little more understood. A little less alone."*
 
-A warm, polished, student-focused mental wellness platform designed to provide a safe, welcoming, and confidential sanctuary for university and college students, including those experiencing intense emotional distress, academic burnout, and suicidal thoughts.
+**NAMMA MANASU** is a student-focused mental wellness platform designed as a peaceful, welcoming digital safe space—featuring emotional check-ins, verified crisis & helpline support, somatic grounding tools, student wellbeing & digital balance resources, and the **MANASU EARLY SUPPORT** explainable machine-learning research prototype.
 
 ---
 
-## 🌸 Core Philosophy & Pillars
+## Visual Design & Atmosphere
 
-NAMMA MANASU ("Our Mind" / "Our Heart") was engineered with profound respect for student dignity. It is built as **one unified, responsive website** with shared design tokens, consistent components, and a modular architecture ready for four developers to independently refine without merge conflicts.
+Designed with a calm, dreamy pastel sky and classical architectural framing:
 
-### 🏛️ Architecture & Functional Ecosystem
-
-1. **Crisis Support & Safe Lifelines (`src/modules/crisis/`)**
-   - **Emergency vs. General Support Distinction:** Clear visual separation between physical immediate emergency services (112, 108 ambulance) and 24/7 mental health crisis lines.
-   - **Verified Lifelines:** Direct 1-tap dialing for Tele-MANAS (14416 / 1800-891-4416), Vandrevala Foundation (9999 666 555), KIRAN (1800-599-0019), AASRA (+91 98204 66726), SNEHA (+91 44 2464 0050), and international student options.
-   - **Stanley-Brown Personal Safety Plan:** Evidence-based 6-step safety plan builder saved privately to browser local storage, with one-click print/PDF export.
-   - **Demystifying Helplines:** Answers to common student fears regarding confidentiality, police involvement, and anonymity.
-
-2. **Student Lifestyle, Digital Wellbeing & Habits (`src/modules/lifestyle/`)**
-   - **Humane 24-Hour Balance Planner:** Interactive daily time allocation audit (Sleep, Classes, Deep Study, Social/Meals, Rest) with biological sleep deficiency alerts (<6.5h) and boundary setting.
-   - **Digital Wellbeing & Screen Awareness Mirror:** Interactive screen time reflection calculator reframing reclaimed leisure hours; 15-second "Before-You-Scroll" breath barrier simulation.
-   - **Native Device Guides & Website Disclosure:** Honest disclosure that standard websites cannot inspect or block other applications without native OS root access; provides step-by-step native iOS / Android Grayscale, Downtime, and Notification setup guides.
-   - **Curated Educational Micro-Cards:** Interactive flashcard deck breaking down cognitive science (dopamine resets, sleep consolidation, single-tasking, the physiological sigh).
-   - **Student Survival Toolkits:** Deep tactical guides for Exam Pressure, Academic Burnout & MVS (Minimum Viable Semester), Relationships & Roommate friction, Hostel Loneliness, and Sleep Sanctuaries.
-   - **Daily Rhythm & Hostel Nutrition:** Circadian light cues, 15-minute morning screen delay, budget hostel brain food hacks (peanuts, chana, glucose stability), and evening decompression.
-
-3. **Emotional Check-in & Private Journaling (`src/modules/journal/`)**
-   - **Multi-Dimensional Mood Check-In:** 5-point emotional scale, emotion tags (Exam Panic, Imposter Syndrome, Family Pressure, Loneliness), physical body sensation mapping, and energy slider.
-   - **Shoulder-Surfing Privacy Blur Shield:** Instant Gaussian blur toggle to protect writing from curious roommates in hostels or campus libraries.
-   - **Guided Student Prompts:** Specialized prompts for untangling self-worth from semester GPAs, burnout releases, and compassionate grounding.
-   - **100% Client-Side Sovereignty:** All data is saved exclusively in the user's browser `localStorage`. Includes one-click JSON export and complete data wipe.
-
-4. **Student Wellbeing & Somatic Toolkit (`src/modules/tools/`)**
-   - **Visual Box Breathing & 4-7-8 Relaxing Breath:** Animated breathing orb with configurable pacing (Box 4-4-4-4, 4-7-8 tranquilizer, Coherent 5-5) and procedural audio chime accompaniment.
-   - **5-4-3-2-1 Sensory Grounding Tool:** Interactive somatic grounding exercise activating sight, touch, sound, smell, and taste to pull students out of panic loops.
-   - **Thought Defuser Chamber:** Write down harsh self-critical thoughts or exam panic and watch them dissolve peacefully into light.
-   - **Mindful Student Study Pomodoro:** Humane study intervals (25 min focus / 5 min gentle mindful break) with suggested physical micro-breaks.
-   - **Procedural Web Audio Engine:** Self-contained ambient synthesizer for Soft Window Rain, Warm Harmonic Drone, and Alpha wave binaural pulsations (zero external asset dependencies).
-
-5. **Verified Directory & Anonymized Peer Stories (`src/modules/resources/`)**
-   - **Searchable & Filterable Directory:** Filter by 24/7 status, toll-free, regional languages (Kannada, Tamil, Telugu, Hindi, Malayalam, etc.), and student/youth specialization with November 2026 verification timestamps.
-   - **Student Awareness Guides:** Evidence-based guides on surviving exam panic, breaking the stigma with South Asian parents, and how to support a friend in crisis.
-   - **Anonymized Composite Peer Stories:** Honest, vulnerable, and hopeful recovery stories with trigger warnings, explicit consent statements, and reflection messages.
-
----
-
-## 🎨 Design Palette & Tokens
-
-Crafted to evoke warmth, natural calm, and gentle safety, strictly adhering to the project design tokens:
-
-| Token Name | Hex Code | Visual Application |
+| Token | Hex | Usage |
 |---|---|---|
-| **Warm Cream** | `#FFF8F0` | Primary site background, warm card surfaces |
-| **Soft Peach** | `#F5D6C6` | Secondary accents, tags, comforting card fills |
-| **Terracotta** | `#C87558` | Primary call-to-actions, brand identity, warmth |
-| **Dusty Rose** | `#D99A9A` | Sensitive alerts, soothing highlights |
-| **Muted Lavender** | `#B8A6CC` | Night reflections, guided journal prompts |
-| **Deep Cocoa** | `#45352F` | High-contrast, elegant typography |
-| **Muted Sage** | `#A9B9A0` | Somatic breath, nature, reassuring indicators |
+| Pure White | `#FFFFFF` | Clean surfaces, hero typography |
+| Cloud White | `#F8FAFD` | Primary page background |
+| Lavender | `#DCD3F0` | Architectural columns, soft borders |
+| Soft Lilac | `#EEE8F8` | Subtle section backgrounds, active states |
+| Pastel Pink | `#F6DDE7` | Sunset sky gradient |
+| Peach | `#F8E2D4` | Warm horizon glow |
+| Sky Blue | `#CDE7F5` | Atmospheric sky & calm accents |
+| Powder Blue | `#BBD7EE` | Mid-sky depth |
+| Deep Muted Blue | `#46546D` | High-contrast readable body & heading text |
+| Soft Periwinkle | `#9295C7` | Primary action accents & focus rings |
 
 ---
 
-## 🛡️ Ethics, Safety & Privacy Charter
+## Core Features
 
-- **No Diagnostic Claims:** We never diagnose psychiatric conditions or attempt to predict suicide risk through automated algorithms.
-- **No Self-Harm Instructions:** Never provides instructions, methods, or encouragement for self-harm or suicide.
-- **Zero Paywalls:** Crisis support is accessible from every page and will never require login, payment, or personal credentials.
-- **Privacy by Design:** Zero tracking cookies, zero remote analytics profiling, 100% client-side local storage.
-- **No Productivity Guilt:** Avoids toxic hustle culture, streak-shaming, and punitive gamification.
+1. **Immersive Dreamscape Homepage (`src/components/dreamscape/`)**
+   - Classical lavender arch framing a pastel sky (`AnimatedSky`, `ParallaxArch`, `FloatingClouds`, `AtmosphericParticles`) with `framer-motion` entrances and `prefers-reduced-motion` support.
+   - Minimal floating navigation (`Home`, `Check-in`, `Find Support`, `Self-help`, `My Wellbeing`, `About`) and a clear **Get Help** action.
+2. **Emotional Check-In & Private Journal (`src/modules/journal/`)**
+   - Voluntary mood check-ins, guided prompts, and a shoulder-surfing privacy blur shield.
+   - 100% client-side `localStorage` for private journal entries (never used for ML training).
+3. **Crisis Support & Verified Helpline Directory (`src/modules/crisis/`, `src/modules/resources/`)**
+   - Immediate, zero-login access to verified 24/7 helplines (including Tele-MANAS `14416`, Vandrevala Foundation `9999 666 555`, National Emergency `112`), source URLs, and a 6-step personal safety plan.
+4. **Self-Help & Student Wellbeing (`src/modules/tools/`, `src/modules/lifestyle/`)**
+   - Box & 4-7-8 breathing pacer, 5-4-3-2-1 sensory grounding, study-life balance planner, digital wellbeing & screen-time awareness guides, and anonymized student stories.
+5. **MANASU EARLY SUPPORT — ML Research Module (`src/modules/early-support/`, `ml-service/`)**
+   - Investigates whether changes in voluntary weekly wellbeing check-ins can help estimate `future_support_need`.
+   - Compares Logistic Regression, Random Forest, and XGBoost with student-level splitting and `shap.TreeExplainer` explainability.
+   - Predictions remain disabled until sufficient consented longitudinal data is collected and validated.
 
 ---
 
-## 🚀 Running Locally
+## Project Structure
 
-```bash
-# Clone the repository
-git clone https://github.com/Codex296/Namma-Manasu.git
-cd Namma-Manasu
-
-# Install dependencies
-npm install
-
-# Start local development server
-npm run dev
-
-# Build production bundle
-npm run build
+```text
+├── src/
+│   ├── components/
+│   │   ├── common/          # Navbar, Footer, CrisisModal
+│   │   └── dreamscape/      # DreamscapeHero, AnimatedSky, FloatingClouds, ParallaxArch, etc.
+│   ├── constants/           # Design tokens, helplines, articles, stories, lifestyle data
+│   ├── modules/
+│   │   ├── home/            # HomePage
+│   │   ├── crisis/          # CrisisSupportPage
+│   │   ├── journal/         # JournalPage
+│   │   ├── tools/           # WellbeingToolsPage
+│   │   ├── lifestyle/       # StudentLifestylePage & subcomponents
+│   │   ├── resources/       # HelplineDirectoryPage, ArticlesAndStoriesPage
+│   │   └── early-support/   # EarlySupportPage (MANASU EARLY SUPPORT UI)
+│   ├── pages/               # AboutPage, PrivacyPage, ContactPage
+│   ├── services/api.js      # FastAPI backend client (VITE_API_BASE_URL)
+│   └── utils/audioEngine.js # Web Audio API ambient soundscapes
+├── ml-service/
+│   ├── api/main.py          # FastAPI backend
+│   ├── database/schema.sql  # PostgreSQL relational schema
+│   ├── docs/                # DATA_DICTIONARY.md, API_DOCUMENTATION.md
+│   ├── src/                 # preprocessing, feature_engineering, train, evaluate, explain, predict
+│   └── requirements.txt
+└── .env.example
 ```
 
 ---
 
-## 📄 License & Credits
+## Setup & Running Locally
 
-Built with care for students across all universities and colleges.  
-*All visible UI text is in English.*
+### Frontend (React + Vite)
+```bash
+npm install
+npm run dev
+# Production build:
+npm run build
+```
+
+### Backend & ML Service (Python + FastAPI)
+```bash
+cd ml-service
+python -m venv venv
+.\venv\Scripts\Activate.ps1   # Windows PowerShell
+pip install -r requirements.txt
+uvicorn api.main:app --reload --port 8000
+```
+
+Configure `.env` from `.env.example` (`VITE_API_BASE_URL`, `DATABASE_URL`, `API_SECRET_KEY`, `ALLOWED_ORIGINS`).
+
+---
+
+## Ethics & Safety
+- **Non-diagnostic:** NAMMA MANASU is an educational, peer-support, and research platform—not a medical diagnostic tool.
+- **No fabricated ML results:** Predictions and accuracy metrics are never fabricated when validated longitudinal data is unavailable.
+- **English-only UI:** All visible interface text is in English.
