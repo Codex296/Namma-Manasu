@@ -25,6 +25,8 @@ export const HELPLINES_DATA = [
     is24x7: true,
     isTollFree: true,
     verificationDate: 'November 2026',
+    verificationStatus: 'Verified Official Source',
+    sourceUrl: 'https://telemanas.mohfw.gov.in/',
     languages: ['English', 'Hindi', 'Kannada', 'Tamil', 'Telugu', 'Malayalam', 'Bengali', 'Marathi', '+14 Regional'],
     type: 'Comprehensive 24/7 Mental Health & Crisis Counselling',
     description: 'India’s official national tele-mental health service backed by NIMHANS. Instant, confidential, toll-free emotional support, crisis triage, and psychiatric guidance across all Indian states and Union Territories.',

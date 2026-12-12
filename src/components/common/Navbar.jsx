@@ -42,6 +42,7 @@ export default function Navbar({ currentRoute, onNavigate, onOpenCrisis }) {
     { id: 'journal', label: 'Check-In' },
     { id: 'tools', label: 'Somatic Tools' },
     { id: 'lifestyle', label: 'Student Life & Habits' },
+    { id: 'early-support', label: 'Early Support (ML)' },
     { id: 'helplines', label: 'Helplines' },
     { id: 'resources', label: 'Guides & Stories' },
     { id: 'about', label: 'About' },

@@ -4,3 +4,26 @@ dist-ssr
 *.local
 .vscode
 .DS_Store
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python & ML Service
+ml-service/venv/
+ml-service/.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Private datasets, user research records, and trained model artifacts
+ml-service/data/raw/*.csv
+ml-service/data/raw/*.json
+ml-service/data/processed/*.csv
+ml-service/data/processed/*.parquet
+ml-service/models/*.joblib
+ml-service/models/*.pkl
+ml-service/models/*.json
+ml-service/reports/*.png

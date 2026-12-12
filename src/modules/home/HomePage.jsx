@@ -79,6 +79,14 @@ export default function HomePage({ onNavigate, onOpenCrisis }) {
                 <BookHeart className="w-5 h-5 text-terracotta-600" />
                 <span>Private Check-In</span>
               </button>
+
+              <button
+                onClick={() => onNavigate('early-support')}
+                className="px-5 py-4 rounded-2xl bg-lavender-light hover:bg-lavender-soft text-lavender-dark font-bold text-sm sm:text-base border border-lavender-soft transition flex items-center space-x-2"
+              >
+                <Sparkles className="w-5 h-5" />
+                <span>Early Support Research</span>
+              </button>
             </div>
 
             {/* Micro Trust Proof */}
