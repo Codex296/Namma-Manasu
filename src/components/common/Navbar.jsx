@@ -20,15 +20,15 @@ export default function Navbar({ currentRoute, onNavigate, onOpenCrisis }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-pure/95 backdrop-blur-md border-b border-lavender-lilac/60">
+    <header className="sticky top-0 z-40 bg-pure/80 backdrop-blur-md border-b border-lavender-lilac/40">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-20">
           {/* Logo */}
           <button
             onClick={() => handleNavigate('home')}
-            className="flex items-center space-x-2.5 text-left group focus:outline-none shrink-0"
+            className="flex items-center space-x-2 text-left group focus:outline-none shrink-0"
           >
-            <div className="w-9 h-9 rounded-xl bg-lavender-mist border border-lavender-lilac flex items-center justify-center text-lavender-deep">
+            <div className="w-8 h-8 rounded-full bg-lavender-mist border border-lavender-lilac flex items-center justify-center">
               <Heart className="w-4 h-4 fill-lavender-periwinkle text-lavender-periwinkle" />
             </div>
             <span className="font-display text-lg font-semibold tracking-tight text-slate-deep">
@@ -36,18 +36,21 @@ export default function Navbar({ currentRoute, onNavigate, onOpenCrisis }) {
             </span>
           </button>
 
-          {/* Clean 6-item Desktop Navigation */}
-          <nav className="hidden lg:flex items-center space-x-1" aria-label="Main Navigation">
+          {/* Minimal Floating White Navigation Pills */}
+          <nav
+            className="hidden lg:flex items-center space-x-1 bg-pure/90 px-2 py-1.5 rounded-full border border-lavender-lilac/60 shadow-calm-sm"
+            aria-label="Main Navigation"
+          >
             {navLinks.map((link) => {
               const isActive = currentRoute === link.id;
               return (
                 <button
                   key={link.id}
                   onClick={() => handleNavigate(link.id)}
-                  className={`px-3.5 py-2 rounded-lg text-sm transition-calm ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-calm ${
                     isActive
-                      ? 'text-slate-deep bg-lavender-mist font-semibold'
-                      : 'text-slate-soft hover:text-slate-deep hover:bg-cloud font-medium'
+                      ? 'text-slate-deep bg-lavender-mist'
+                      : 'text-slate-soft hover:text-slate-deep hover:bg-cloud'
                   }`}
                 >
                   {link.label}
@@ -56,14 +59,14 @@ export default function Navbar({ currentRoute, onNavigate, onOpenCrisis }) {
             })}
           </nav>
 
-          {/* Single Calm Crisis Support Entry Point */}
+          {/* Soft Periwinkle Get Help Button */}
           <div className="hidden sm:flex items-center">
             <button
               onClick={onOpenCrisis}
-              className="px-4 py-2 rounded-xl bg-sky-pale hover:bg-sky-light text-slate-deep border border-sky-muted/70 font-semibold text-sm transition-calm flex items-center space-x-2"
+              className="px-4 py-2 rounded-full bg-lavender-periwinkle hover:bg-slate-deep text-pure font-semibold text-xs transition-calm flex items-center space-x-1.5 shadow-calm-sm"
             >
-              <LifeBuoy className="w-4 h-4 text-lavender-deep" />
-              <span>Crisis Support</span>
+              <LifeBuoy className="w-3.5 h-3.5" />
+              <span>Get Help</span>
             </button>
           </div>
 
@@ -71,11 +74,11 @@ export default function Navbar({ currentRoute, onNavigate, onOpenCrisis }) {
           <div className="flex items-center space-x-2 lg:hidden">
             <button
               onClick={onOpenCrisis}
-              className="px-3 py-1.5 rounded-lg bg-sky-pale text-slate-deep border border-sky-muted/70 text-xs font-semibold flex items-center space-x-1"
-              aria-label="Crisis Support"
+              className="px-3 py-1.5 rounded-full bg-lavender-periwinkle text-pure text-xs font-semibold flex items-center space-x-1"
+              aria-label="Get Help"
             >
-              <LifeBuoy className="w-3.5 h-3.5 text-lavender-deep" />
-              <span>Support</span>
+              <LifeBuoy className="w-3.5 h-3.5" />
+              <span>Get Help</span>
             </button>
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}

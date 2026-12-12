@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import CrisisModal from './components/common/CrisisModal';
+import CalmPageTransition from './components/dreamscape/CalmPageTransition';
 
 // Modular Page Components
 import HomePage from './modules/home/HomePage';
@@ -37,6 +38,7 @@ export default function App() {
       />
 
       <main className="flex-1">
+        <CalmPageTransition routeKey={currentRoute}>
         {currentRoute === 'home' && (
           <HomePage onNavigate={handleNavigate} onOpenCrisis={handleOpenCrisis} />
         )}
@@ -70,6 +72,7 @@ export default function App() {
         {currentRoute === 'contact' && (
           <ContactPage onNavigate={handleNavigate} onOpenCrisis={handleOpenCrisis} />
         )}
+        </CalmPageTransition>
       </main>
 
       <CrisisModal

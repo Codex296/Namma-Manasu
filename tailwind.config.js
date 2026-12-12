@@ -10,20 +10,25 @@ export default {
         pure: '#FFFFFF',
         cloud: '#F8FAFD',
         lavender: {
-          mist: '#F1EDFA',
-          lilac: '#DDD5F0',
-          periwinkle: '#8585B5',
-          deep: '#5A5A8A',
+          DEFAULT: '#DCD3F0',
+          mist: '#EEE8F8',
+          lilac: '#DCD3F0',
+          periwinkle: '#9295C7',
+          deep: '#46546D',
+        },
+        pastel: {
+          pink: '#F6DDE7',
+          peach: '#F8E2D4',
         },
         sky: {
-          pale: '#DCEFFA',
-          light: '#BFDDF0',
-          muted: '#A9C9D8',
+          pale: '#CDE7F5',
+          light: '#BBD7EE',
+          muted: '#BBD7EE',
         },
         slate: {
-          deep: '#34465A',
-          soft: '#52657A',
-          muted: '#64768A',
+          deep: '#46546D',
+          soft: '#5B6A84',
+          muted: '#6E7D96',
         },
       },
       fontFamily: {
@@ -31,8 +36,30 @@ export default {
         serif: ['Newsreader', 'Fraunces', 'Georgia', 'serif'],
       },
       boxShadow: {
-        'calm-sm': '0 2px 10px -2px rgba(52, 70, 90, 0.05)',
-        'calm-md': '0 8px 24px -6px rgba(52, 70, 90, 0.07)',
+        'calm-sm': '0 4px 16px -4px rgba(70, 84, 109, 0.06)',
+        'calm-md': '0 12px 32px -8px rgba(70, 84, 109, 0.10)',
+        'glass': '0 8px 32px 0 rgba(146, 149, 199, 0.18)',
+      },
+      keyframes: {
+        cloudDriftSlow: {
+          '0%': { transform: 'translate3d(-4%, 0, 0)' },
+          '50%': { transform: 'translate3d(4%, -8px, 0)' },
+          '100%': { transform: 'translate3d(-4%, 0, 0)' },
+        },
+        cloudDriftReverse: {
+          '0%': { transform: 'translate3d(4%, 0, 0)' },
+          '50%': { transform: 'translate3d(-4%, 6px, 0)' },
+          '100%': { transform: 'translate3d(4%, 0, 0)' },
+        },
+        floatGentle: {
+          '0%, 100%': { transform: 'translate3d(0, 0, 0)' },
+          '50%': { transform: 'translate3d(0, -10px, 0)' },
+        },
+      },
+      animation: {
+        'cloud-slow': 'cloudDriftSlow 28s ease-in-out infinite',
+        'cloud-reverse': 'cloudDriftReverse 34s ease-in-out infinite',
+        'float-gentle': 'floatGentle 7s ease-in-out infinite',
       },
     },
   },

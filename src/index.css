@@ -6,21 +6,21 @@
   html {
     scroll-behavior: smooth;
     background-color: #F8FAFD;
-    color: #34465A;
+    color: #46546D;
   }
 
   body {
     background-color: #F8FAFD;
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    color: #34465A;
+    color: #46546D;
     line-height: 1.65;
     overflow-x: hidden;
   }
 
   h1, h2, h3, .font-display {
     font-family: 'Fraunces', Georgia, serif;
-    letter-spacing: -0.015em;
-    color: #34465A;
+    letter-spacing: -0.02em;
+    color: #46546D;
   }
 }
 
@@ -32,15 +32,15 @@
   background: #F8FAFD;
 }
 ::-webkit-scrollbar-thumb {
-  background: #DDD5F0;
+  background: #DCD3F0;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #8585B5;
+  background: #9295C7;
 }
 
 :focus-visible {
-  outline: 2px solid #5A5A8A;
+  outline: 2px solid #9295C7;
   outline-offset: 2px;
 }
 
