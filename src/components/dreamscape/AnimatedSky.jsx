@@ -6,14 +6,15 @@ export default function AnimatedSky({ children, className = '' }) {
       className={`relative overflow-hidden ${className}`}
       style={{
         background:
-          'linear-gradient(180deg, #F8E2D4 0%, #F6DDE7 28%, #CDE7F5 62%, #BBD7EE 82%, #DCD3F0 100%)',
+          'linear-gradient(180deg, #9ECDF5 0%, #CDE7F5 32%, #F8FAFD 66%, #FCE6C8 90%, #F8E2D4 100%)',
       }}
     >
-      {/* Subtle warm sunlight glow */}
+      {/* Subtle warm sunlight glow near the horizon */}
       <div
-        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[620px] h-[360px] rounded-full opacity-70 blur-3xl"
+        className="pointer-events-none absolute -bottom-16 left-1/2 -translate-x-1/2 w-[680px] h-[320px] rounded-full opacity-80 blur-3xl"
         style={{
-          background: 'radial-gradient(circle, rgba(255,255,255,0.85) 0%, rgba(248,226,212,0.35) 55%, transparent 80%)',
+          background:
+            'radial-gradient(circle, rgba(255,244,224,0.95) 0%, rgba(248,226,212,0.5) 55%, transparent 80%)',
         }}
         aria-hidden="true"
       />

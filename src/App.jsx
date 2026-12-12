@@ -3,6 +3,7 @@ import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import CrisisModal from './components/common/CrisisModal';
 import CalmPageTransition from './components/dreamscape/CalmPageTransition';
+import ScrollCloudsBackground from './components/dreamscape/ScrollCloudsBackground';
 
 // Modular Page Components
 import HomePage from './modules/home/HomePage';
@@ -30,14 +31,15 @@ export default function App() {
   const handleCloseCrisis = () => setIsCrisisModalOpen(false);
 
   return (
-    <div className="min-h-screen bg-cloud text-slate-deep flex flex-col font-sans selection:bg-lavender-lilac selection:text-slate-deep">
+    <div className="relative min-h-screen text-slate-deep flex flex-col font-sans selection:bg-lavender-lilac selection:text-slate-deep">
+      <ScrollCloudsBackground />
       <Navbar
         currentRoute={currentRoute}
         onNavigate={handleNavigate}
         onOpenCrisis={handleOpenCrisis}
       />
 
-      <main className="flex-1">
+      <main className="relative z-10 flex-1">
         <CalmPageTransition routeKey={currentRoute}>
         {currentRoute === 'home' && (
           <HomePage onNavigate={handleNavigate} onOpenCrisis={handleOpenCrisis} />
