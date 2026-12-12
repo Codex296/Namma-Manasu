@@ -102,29 +102,29 @@ export default function StudyLifePlanner() {
   return (
     <div className="space-y-8 animate-fadeIn">
       {/* Intro Header */}
-      <div className="bg-cream-50 p-6 sm:p-8 rounded-3xl border border-peach-200 space-y-3">
+      <div className="bg-pure p-6 sm:p-8 rounded-3xl border border-lavender-lilac/70 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h2 className="text-2xl font-display font-bold text-cocoa-800">
+          <h2 className="text-2xl font-display font-bold text-slate-deep">
             The Humane 24-Hour Balance Planner
           </h2>
           <div className="flex items-center space-x-2">
             <button
               onClick={resetToRecommended}
-              className="px-3 py-1.5 rounded-xl border border-peach-300 text-xs text-cocoa-600 hover:bg-white transition flex items-center space-x-1"
+              className="px-3 py-1.5 rounded-xl border border-lavender-lilac text-xs text-slate-soft hover:bg-white transition flex items-center space-x-1"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset to Humane Baseline</span>
             </button>
             <button
               onClick={handlePrint}
-              className="px-3 py-1.5 rounded-xl bg-white border border-peach-200 text-xs font-bold text-cocoa-700 hover:bg-peach-50 transition flex items-center space-x-1 shadow-warm-sm"
+              className="px-3 py-1.5 rounded-xl bg-white border border-lavender-lilac/70 text-xs font-bold text-slate-deep hover:bg-cloud transition flex items-center space-x-1 shadow-calm-sm"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Print Plan</span>
             </button>
           </div>
         </div>
-        <p className="text-xs sm:text-sm text-cocoa-600 max-w-2xl leading-relaxed">
+        <p className="text-xs sm:text-sm text-slate-soft max-w-2xl leading-relaxed">
           Productivity advice often tells students to sleep 4 hours and grind nonstop. That is a recipe for medical and psychological collapse. 
           This tool audits your day based on biological sanity: <strong>sleep and rest are protected non-negotiables</strong>, not luxuries.
         </p>
@@ -134,17 +134,17 @@ export default function StudyLifePlanner() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         
         {/* Left: Sliders */}
-        <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-peach-200 shadow-warm-sm space-y-6">
-          <div className="flex items-center justify-between border-b border-peach-100 pb-3">
-            <h3 className="font-display font-bold text-lg text-cocoa-800">
+        <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-lavender-lilac/70 shadow-calm-sm space-y-6">
+          <div className="flex items-center justify-between border-b border-lavender-lilac/40 pb-3">
+            <h3 className="font-display font-bold text-lg text-slate-deep">
               Daily Time Allocation (24 Hours Total)
             </h3>
             <span className={`text-xs font-mono font-bold px-2.5 py-1 rounded-lg ${
               totalAllocated === 24 
-                ? 'bg-sage-light text-sage-dark' 
+                ? 'bg-sky-pale text-slate-deep' 
                 : totalAllocated > 24 
-                ? 'bg-rose-light text-cocoa-800' 
-                : 'bg-peach-100 text-terracotta-700'
+                ? 'bg-lavender-mist text-slate-deep' 
+                : 'bg-lavender-mist text-slate-deep'
             }`}>
               {totalAllocated} / 24 hrs allocated
             </span>
@@ -154,12 +154,12 @@ export default function StudyLifePlanner() {
           <div className="space-y-5">
             {/* 1. Sleep */}
             <div className="space-y-1.5">
-              <div className="flex justify-between items-center text-xs font-bold text-cocoa-800">
+              <div className="flex justify-between items-center text-xs font-bold text-slate-deep">
                 <span className="flex items-center space-x-1.5">
-                  <Moon className="w-4 h-4 text-lavender-dark" />
+                  <Moon className="w-4 h-4 text-lavender-deep" />
                   <span>Sleep & Bedtime Rest</span>
                 </span>
-                <span className="font-mono text-sm text-lavender-dark">{schedule.sleepHours} hrs</span>
+                <span className="font-mono text-sm text-lavender-deep">{schedule.sleepHours} hrs</span>
               </div>
               <input
                 type="range"
@@ -168,21 +168,21 @@ export default function StudyLifePlanner() {
                 step="0.5"
                 value={schedule.sleepHours}
                 onChange={(e) => setSchedule({ ...schedule, sleepHours: parseFloat(e.target.value) })}
-                className="w-full accent-lavender-muted cursor-pointer"
+                className="w-full accent-lavender-periwinkle cursor-pointer"
               />
-              <p className="text-[11px] text-cocoa-400">
+              <p className="text-[11px] text-slate-muted">
                 Minimum biological requirement for adult cognitive function: 7 to 8 hours.
               </p>
             </div>
 
             {/* 2. Classes & Labs */}
             <div className="space-y-1.5">
-              <div className="flex justify-between items-center text-xs font-bold text-cocoa-800">
+              <div className="flex justify-between items-center text-xs font-bold text-slate-deep">
                 <span className="flex items-center space-x-1.5">
-                  <BookOpen className="w-4 h-4 text-terracotta-500" />
+                  <BookOpen className="w-4 h-4 text-lavender-deep" />
                   <span>Classes, Lectures & Labs</span>
                 </span>
-                <span className="font-mono text-sm text-terracotta-600">{schedule.classHours} hrs</span>
+                <span className="font-mono text-sm text-lavender-deep">{schedule.classHours} hrs</span>
               </div>
               <input
                 type="range"
@@ -191,18 +191,18 @@ export default function StudyLifePlanner() {
                 step="0.5"
                 value={schedule.classHours}
                 onChange={(e) => setSchedule({ ...schedule, classHours: parseFloat(e.target.value) })}
-                className="w-full accent-terracotta-500 cursor-pointer"
+                className="w-full accent-lavender-periwinkle cursor-pointer"
               />
             </div>
 
             {/* 3. Deep Self-Study & Assignments */}
             <div className="space-y-1.5">
-              <div className="flex justify-between items-center text-xs font-bold text-cocoa-800">
+              <div className="flex justify-between items-center text-xs font-bold text-slate-deep">
                 <span className="flex items-center space-x-1.5">
-                  <Sparkles className="w-4 h-4 text-terracotta-700" />
+                  <Sparkles className="w-4 h-4 text-slate-deep" />
                   <span>Deep Self-Study & Problem Sets</span>
                 </span>
-                <span className="font-mono text-sm text-terracotta-700">{schedule.studyHours} hrs</span>
+                <span className="font-mono text-sm text-slate-deep">{schedule.studyHours} hrs</span>
               </div>
               <input
                 type="range"
@@ -211,21 +211,21 @@ export default function StudyLifePlanner() {
                 step="0.5"
                 value={schedule.studyHours}
                 onChange={(e) => setSchedule({ ...schedule, studyHours: parseFloat(e.target.value) })}
-                className="w-full accent-terracotta-600 cursor-pointer"
+                className="w-full accent-lavender-periwinkle cursor-pointer"
               />
-              <p className="text-[11px] text-cocoa-400">
+              <p className="text-[11px] text-slate-muted">
                 Quality beats quantity. 3 to 4 hours of focused study beats 8 hours of distracted fatigue.
               </p>
             </div>
 
             {/* 4. Social, Meals & Personal Care */}
             <div className="space-y-1.5">
-              <div className="flex justify-between items-center text-xs font-bold text-cocoa-800">
+              <div className="flex justify-between items-center text-xs font-bold text-slate-deep">
                 <span className="flex items-center space-x-1.5">
-                  <Coffee className="w-4 h-4 text-sage-dark" />
+                  <Coffee className="w-4 h-4 text-slate-deep" />
                   <span>Meals, Hygiene, Chai & Peer Time</span>
                 </span>
-                <span className="font-mono text-sm text-sage-dark">{schedule.socialMealsHours} hrs</span>
+                <span className="font-mono text-sm text-slate-deep">{schedule.socialMealsHours} hrs</span>
               </div>
               <input
                 type="range"
@@ -234,18 +234,18 @@ export default function StudyLifePlanner() {
                 step="0.5"
                 value={schedule.socialMealsHours}
                 onChange={(e) => setSchedule({ ...schedule, socialMealsHours: parseFloat(e.target.value) })}
-                className="w-full accent-sage-muted cursor-pointer"
+                className="w-full accent-sky-muted cursor-pointer"
               />
             </div>
 
             {/* 5. Pure Cognitive Downtime / Non-Productive Rest */}
             <div className="space-y-1.5">
-              <div className="flex justify-between items-center text-xs font-bold text-cocoa-800">
+              <div className="flex justify-between items-center text-xs font-bold text-slate-deep">
                 <span className="flex items-center space-x-1.5">
                   <Heart className="w-4 h-4 text-rose-muted" />
                   <span>Rest, Hobbies & Cognitive White Space</span>
                 </span>
-                <span className="font-mono text-sm text-rose-dark">{schedule.downtimeHours} hrs</span>
+                <span className="font-mono text-sm text-lavender-deep">{schedule.downtimeHours} hrs</span>
               </div>
               <input
                 type="range"
@@ -254,9 +254,9 @@ export default function StudyLifePlanner() {
                 step="0.5"
                 value={schedule.downtimeHours}
                 onChange={(e) => setSchedule({ ...schedule, downtimeHours: parseFloat(e.target.value) })}
-                className="w-full accent-rose-muted cursor-pointer"
+                className="w-full accent-lavender-periwinkle cursor-pointer"
               />
-              <p className="text-[11px] text-cocoa-400">
+              <p className="text-[11px] text-slate-muted">
                 Crucial for neural recovery: walking, music, calling family, reading non-academic books.
               </p>
             </div>
@@ -267,17 +267,17 @@ export default function StudyLifePlanner() {
         <div className="lg:col-span-5 space-y-6">
           
           {/* Balance Health Card */}
-          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-peach-200 shadow-warm-sm space-y-4">
-            <h3 className="font-display font-bold text-lg text-cocoa-800 flex items-center space-x-2">
-              <ShieldCheck className="w-5 h-5 text-terracotta-500" />
+          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-lavender-lilac/70 shadow-calm-sm space-y-4">
+            <h3 className="font-display font-bold text-lg text-slate-deep flex items-center space-x-2">
+              <ShieldCheck className="w-5 h-5 text-lavender-deep" />
               <span>Biological Balance Audit</span>
             </h3>
 
             {/* Sleep Audit Message */}
             {schedule.sleepHours < 6.5 ? (
-              <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-900 space-y-1">
+              <div className="p-3.5 rounded-2xl bg-sky-pale/50 border border-sky-muted text-xs text-slate-deep space-y-1">
                 <p className="font-bold flex items-center space-x-1">
-                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                  <AlertCircle className="w-4 h-4 text-lavender-deep shrink-0" />
                   <span>Sleep Deprivation Risk Detected</span>
                 </p>
                 <p>
@@ -285,8 +285,8 @@ export default function StudyLifePlanner() {
                 </p>
               </div>
             ) : (
-              <div className="p-3.5 rounded-2xl bg-sage-light/60 border border-sage-soft text-xs text-cocoa-800 space-y-1">
-                <p className="font-bold text-sage-dark flex items-center space-x-1">
+              <div className="p-3.5 rounded-2xl bg-sky-pale/60 border border-sky-muted/60 text-xs text-slate-deep space-y-1">
+                <p className="font-bold text-slate-deep flex items-center space-x-1">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Rest Baseline Protected ({schedule.sleepHours}h)</span>
                 </p>
@@ -298,22 +298,22 @@ export default function StudyLifePlanner() {
 
             {/* Downtime Audit */}
             {schedule.downtimeHours < 1.5 ? (
-              <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+              <div className="p-3.5 rounded-2xl bg-lavender-mist/60 border border-lavender-lilac text-xs text-slate-deep space-y-1">
                 <p className="font-bold">⚠️ Cognitive Exhaustion Alert</p>
                 <p>
                   With under 1.5h of cognitive white space, your prefrontal cortex has zero time to decompress, leading to rapid burnout within 2-3 weeks.
                 </p>
               </div>
             ) : (
-              <div className="p-3.5 rounded-2xl bg-cream-50 border border-peach-200 text-xs text-cocoa-700">
-                <p className="font-bold text-terracotta-700 mb-0.5">✓ Humane Margin Included</p>
+              <div className="p-3.5 rounded-2xl bg-pure border border-lavender-lilac/70 text-xs text-slate-deep">
+                <p className="font-bold text-slate-deep mb-0.5">✓ Humane Margin Included</p>
                 <p>You have reserved space for being a human being, not an academic machine.</p>
               </div>
             )}
 
             {/* Total 24 Hour Balance Status */}
             {totalAllocated !== 24 && (
-              <div className="p-3 rounded-xl bg-peach-100 text-xs text-cocoa-700">
+              <div className="p-3 rounded-xl bg-lavender-mist text-xs text-slate-deep">
                 {totalAllocated > 24 
                   ? `You are over-allocated by ${(totalAllocated - 24).toFixed(1)} hours. Something needs to be gently reduced.`
                   : `You have ${(24 - totalAllocated).toFixed(1)} unassigned hours in your day. Treat this as flexible breathing room.`}
@@ -322,21 +322,21 @@ export default function StudyLifePlanner() {
           </div>
 
           {/* Non-Negotiable Boundaries */}
-          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-peach-200 shadow-warm-sm space-y-4">
-            <h3 className="font-display font-bold text-base text-cocoa-800">
+          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-lavender-lilac/70 shadow-calm-sm space-y-4">
+            <h3 className="font-display font-bold text-base text-slate-deep">
               My Non-Negotiable Boundaries
             </h3>
-            <p className="text-xs text-cocoa-500">
+            <p className="text-xs text-slate-soft">
               Rules you set to protect your nervous system from academic pressure and peer anxiety.
             </p>
 
             <ul className="space-y-2">
               {schedule.boundaries.map((b, idx) => (
-                <li key={idx} className="flex items-start justify-between p-2.5 rounded-xl bg-cream-50 border border-peach-100 text-xs text-cocoa-800 gap-2">
+                <li key={idx} className="flex items-start justify-between p-2.5 rounded-xl bg-pure border border-lavender-lilac/40 text-xs text-slate-deep gap-2">
                   <span>• {b}</span>
                   <button 
                     onClick={() => removeBoundary(idx)}
-                    className="text-cocoa-400 hover:text-red-500 text-[11px] shrink-0 font-bold"
+                    className="text-slate-muted hover:text-red-500 text-[11px] shrink-0 font-bold"
                   >
                     ×
                   </button>
@@ -350,21 +350,21 @@ export default function StudyLifePlanner() {
                 value={schedule.customBoundary}
                 onChange={(e) => setSchedule({ ...schedule, customBoundary: e.target.value })}
                 placeholder="Add a new boundary..."
-                className="flex-1 p-2 rounded-xl border border-peach-200 text-xs focus:outline-none focus:ring-1 focus:ring-terracotta-400"
+                className="flex-1 p-2 rounded-xl border border-lavender-lilac/70 text-xs focus:outline-none focus:ring-1 focus:ring-terracotta-400"
               />
               <button
                 onClick={addBoundary}
-                className="px-3 py-2 rounded-xl bg-terracotta-500 text-cream-50 text-xs font-bold hover:bg-terracotta-600 transition"
+                className="px-3 py-2 rounded-xl bg-slate-deep text-pure text-xs font-bold hover:bg-slate-soft transition"
               >
                 Add
               </button>
             </div>
 
             <div className="pt-2 flex justify-between items-center">
-              <span className="text-xs text-sage-dark font-medium">{savedStatus}</span>
+              <span className="text-xs text-slate-deep font-medium">{savedStatus}</span>
               <button
                 onClick={handleSave}
-                className="px-5 py-2.5 rounded-xl bg-cocoa-700 hover:bg-cocoa-800 text-cream-50 text-xs font-bold transition shadow-warm-sm"
+                className="px-5 py-2.5 rounded-xl bg-slate-deep hover:bg-slate-deep text-pure text-xs font-bold transition shadow-calm-sm"
               >
                 Save Plan Privately
               </button>

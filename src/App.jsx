@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
-import CrisisBeacon from './components/common/CrisisBeacon';
 import CrisisModal from './components/common/CrisisModal';
 
 // Modular Page Components
@@ -26,24 +25,17 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleOpenCrisis = () => {
-    setIsCrisisModalOpen(true);
-  };
-
-  const handleCloseCrisis = () => {
-    setIsCrisisModalOpen(false);
-  };
+  const handleOpenCrisis = () => setIsCrisisModalOpen(true);
+  const handleCloseCrisis = () => setIsCrisisModalOpen(false);
 
   return (
-    <div className="min-h-screen bg-cream-100 flex flex-col font-sans selection:bg-peach-200 selection:text-cocoa-900 bg-grain">
-      {/* Global Navigation */}
+    <div className="min-h-screen bg-cloud text-slate-deep flex flex-col font-sans selection:bg-lavender-lilac selection:text-slate-deep">
       <Navbar
         currentRoute={currentRoute}
         onNavigate={handleNavigate}
         onOpenCrisis={handleOpenCrisis}
       />
 
-      {/* Main Page Content */}
       <main className="flex-1">
         {currentRoute === 'home' && (
           <HomePage onNavigate={handleNavigate} onOpenCrisis={handleOpenCrisis} />
@@ -80,17 +72,12 @@ export default function App() {
         )}
       </main>
 
-      {/* Global Crisis Beacon (always accessible floating SOS helper) */}
-      <CrisisBeacon onOpenCrisis={handleOpenCrisis} />
-
-      {/* Global Crisis Emergency Modal */}
       <CrisisModal
         isOpen={isCrisisModalOpen}
         onClose={handleCloseCrisis}
         onNavigate={handleNavigate}
       />
 
-      {/* Global Footer */}
       <Footer onNavigate={handleNavigate} onOpenCrisis={handleOpenCrisis} />
     </div>
   );

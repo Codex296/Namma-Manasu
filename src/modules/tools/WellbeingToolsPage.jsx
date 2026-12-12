@@ -233,21 +233,21 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
       
       {/* Page Header */}
       <section className="space-y-3">
-        <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-sage-light text-sage-dark text-xs font-semibold">
+        <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-sky-pale text-slate-deep text-xs font-semibold">
           <Wind className="w-4 h-4" />
           <span>Somatic Grounding & Mindful Focus Hub</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-display font-bold text-cocoa-800">
+        <h1 className="text-3xl sm:text-4xl font-display font-bold text-slate-deep">
           Gentle Somatic Tools for Anxious Minds
         </h1>
-        <p className="text-sm sm:text-base text-cocoa-600 max-w-3xl">
+        <p className="text-sm sm:text-base text-slate-soft max-w-3xl">
           When exams, deadlines, or catastrophic thoughts overwhelm your nervous system, thinking harder doesn't help. 
           Use these somatic physical and audio tools to help your body feel safe again.
         </p>
       </section>
 
       {/* Tool Switcher Pills */}
-      <div className="flex flex-wrap gap-2 border-b border-peach-200 pb-4">
+      <div className="flex flex-wrap gap-2 border-b border-lavender-lilac/70 pb-4">
         {[
           { id: 'breathing', label: 'Breathing Pacer', icon: Wind },
           { id: 'grounding', label: '5-4-3-2-1 Sensory Grounding', icon: Eye },
@@ -262,8 +262,8 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
               onClick={() => setActiveTool(t.id)}
               className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center space-x-2 transition-warm ${
                 isActive
-                  ? 'bg-terracotta-500 text-cream-50 shadow-warm-sm'
-                  : 'bg-white hover:bg-peach-100/70 text-cocoa-700 border border-peach-200'
+                  ? 'bg-slate-deep text-pure shadow-calm-sm'
+                  : 'bg-white hover:bg-lavender-mist/70 text-slate-deep border border-lavender-lilac/70'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -275,7 +275,7 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
 
       {/* --- TOOL 1: Breathing Pacer --- */}
       {activeTool === 'breathing' && (
-        <section className="bg-white rounded-3xl p-6 sm:p-12 border border-peach-200 shadow-warm-sm text-center space-y-8">
+        <section className="bg-white rounded-3xl p-6 sm:p-12 border border-lavender-lilac/70 shadow-calm-sm text-center space-y-8">
           
           {/* Mode Selector */}
           <div className="flex flex-wrap justify-center gap-2">
@@ -289,8 +289,8 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
                 }}
                 className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${
                   breathingMode === key
-                    ? 'bg-peach-200 text-cocoa-900 border border-terracotta-300'
-                    : 'bg-cream-100 text-cocoa-600 hover:bg-cream-200'
+                    ? 'bg-lavender-lilac text-slate-deep border border-lavender-periwinkle'
+                    : 'bg-cloud text-slate-soft hover:bg-lavender-mist'
                 }`}
               >
                 {breathingModes[key].name}
@@ -298,7 +298,7 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
             ))}
           </div>
 
-          <p className="text-xs sm:text-sm text-cocoa-500 max-w-lg mx-auto">
+          <p className="text-xs sm:text-sm text-slate-soft max-w-lg mx-auto">
             {breathingModes[breathingMode].description}
           </p>
 
@@ -309,23 +309,23 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
               className={`w-64 h-64 sm:w-80 sm:h-80 rounded-full flex items-center justify-center transition-all duration-1000 ${
                 isBreathingRunning
                   ? breathPhase.includes('Inhale')
-                    ? 'scale-125 bg-peach-200/50 shadow-glow-terracotta'
+                    ? 'scale-125 bg-lavender-lilac/50 shadow-calm-md'
                     : breathPhase.includes('Hold')
-                    ? 'scale-125 bg-lavender-soft/40 shadow-glow-terracotta'
-                    : 'scale-90 bg-sage-light/60'
-                  : 'scale-100 bg-peach-100/60'
+                    ? 'scale-125 bg-lavender-lilac/40 shadow-calm-md'
+                    : 'scale-90 bg-sky-pale/60'
+                  : 'scale-100 bg-lavender-mist/60'
               }`}
             >
               {/* Inner core circle */}
-              <div className="w-48 h-48 sm:w-56 sm:h-56 rounded-full bg-gradient-to-br from-peach-100 via-white to-cream-100 border-4 border-terracotta-300 flex flex-col items-center justify-center p-6 shadow-warm-md">
-                <span className="text-xs uppercase font-bold tracking-widest text-terracotta-600 mb-1">
+              <div className="w-48 h-48 sm:w-56 sm:h-56 rounded-full bg-gradient-to-br from-peach-100 via-white to-cream-100 border-4 border-lavender-periwinkle flex flex-col items-center justify-center p-6 shadow-calm-md">
+                <span className="text-xs uppercase font-bold tracking-widest text-lavender-deep mb-1">
                   {isBreathingRunning ? 'Breathe' : 'Paused'}
                 </span>
-                <span className="text-xl sm:text-2xl font-display font-bold text-cocoa-800 leading-tight">
+                <span className="text-xl sm:text-2xl font-display font-bold text-slate-deep leading-tight">
                   {breathPhase}
                 </span>
                 {isBreathingRunning && (
-                  <span className="text-3xl font-mono font-bold text-terracotta-700 mt-2">
+                  <span className="text-3xl font-mono font-bold text-slate-deep mt-2">
                     00:0{breathTimer}
                   </span>
                 )}
@@ -337,13 +337,13 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <button
               onClick={() => setIsBreathingRunning(!isBreathingRunning)}
-              className="px-8 py-3.5 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-cream-50 font-bold text-sm shadow-warm-md flex items-center space-x-2 transition transform hover:-translate-y-0.5"
+              className="px-8 py-3.5 rounded-2xl bg-slate-deep hover:bg-slate-soft text-pure font-bold text-sm shadow-calm-md flex items-center space-x-2 transition transform hover:-translate-y-0.5"
             >
               {isBreathingRunning ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
               <span>{isBreathingRunning ? 'Pause Breathing' : 'Start Paced Breath'}</span>
             </button>
-            <div className="text-xs text-cocoa-500 font-medium">
-              Completed cycles: <span className="font-bold text-cocoa-800">{completedCycles}</span>
+            <div className="text-xs text-slate-soft font-medium">
+              Completed cycles: <span className="font-bold text-slate-deep">{completedCycles}</span>
             </div>
           </div>
         </section>
@@ -351,25 +351,25 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
 
       {/* --- TOOL 2: 5-4-3-2-1 Sensory Grounding --- */}
       {activeTool === 'grounding' && (
-        <section className="bg-white rounded-3xl p-6 sm:p-10 border border-peach-200 shadow-warm-sm space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-peach-200 pb-4">
+        <section className="bg-white rounded-3xl p-6 sm:p-10 border border-lavender-lilac/70 shadow-calm-sm space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-lavender-lilac/70 pb-4">
             <div>
-              <h2 className="text-xl sm:text-2xl font-display font-bold text-cocoa-800">
+              <h2 className="text-xl sm:text-2xl font-display font-bold text-slate-deep">
                 5-4-3-2-1 Sensory Grounding Exercise
               </h2>
-              <p className="text-xs sm:text-sm text-cocoa-500 mt-0.5">
+              <p className="text-xs sm:text-sm text-slate-soft mt-0.5">
                 Pulls your awareness out of anxious cognitive loops by activating your 5 physical senses.
               </p>
             </div>
-            <div className="text-xs font-bold text-cocoa-600 px-3 py-1.5 rounded-xl bg-peach-100">
+            <div className="text-xs font-bold text-slate-soft px-3 py-1.5 rounded-xl bg-lavender-mist">
               Step {groundingStep + 1} of 5
             </div>
           </div>
 
           {/* Progress Bar */}
-          <div className="w-full bg-cream-200 h-2.5 rounded-full overflow-hidden">
+          <div className="w-full bg-lavender-mist h-2.5 rounded-full overflow-hidden">
             <div 
-              className="bg-terracotta-500 h-full transition-all duration-500"
+              className="bg-slate-deep h-full transition-all duration-500"
               style={{ width: `${((groundingStep + 1) / 5) * 100}%` }}
             />
           </div>
@@ -377,13 +377,13 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
           {!groundingCompleted ? (
             <div className="space-y-6 max-w-2xl mx-auto py-4">
               <div className="text-center space-y-2">
-                <div className="w-12 h-12 rounded-2xl bg-peach-100 text-terracotta-600 flex items-center justify-center mx-auto mb-2">
+                <div className="w-12 h-12 rounded-2xl bg-lavender-mist text-lavender-deep flex items-center justify-center mx-auto mb-2">
                   {React.createElement(groundingConfig[groundingStep].icon, { className: 'w-6 h-6' })}
                 </div>
-                <h3 className="text-2xl font-display font-bold text-cocoa-800">
+                <h3 className="text-2xl font-display font-bold text-slate-deep">
                   {groundingConfig[groundingStep].title}
                 </h3>
-                <p className="text-xs sm:text-sm text-cocoa-600">
+                <p className="text-xs sm:text-sm text-slate-soft">
                   {groundingConfig[groundingStep].description}
                 </p>
               </div>
@@ -392,7 +392,7 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
               <div className="space-y-3">
                 {Array.from({ length: groundingConfig[groundingStep].count }).map((_, idx) => (
                   <div key={idx} className="flex items-center space-x-3">
-                    <span className="w-7 h-7 rounded-full bg-peach-100 text-terracotta-700 font-bold text-xs flex items-center justify-center shrink-0">
+                    <span className="w-7 h-7 rounded-full bg-lavender-mist text-slate-deep font-bold text-xs flex items-center justify-center shrink-0">
                       {idx + 1}
                     </span>
                     <input
@@ -400,7 +400,7 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
                       value={groundingInputs[groundingConfig[groundingStep].type][idx]}
                       onChange={(e) => handleGroundingInputChange(groundingConfig[groundingStep].type, idx, e.target.value)}
                       placeholder={groundingConfig[groundingStep].placeholder}
-                      className="flex-1 p-3 rounded-xl border border-peach-200 text-sm focus:ring-2 focus:ring-terracotta-300 focus:outline-none"
+                      className="flex-1 p-3 rounded-xl border border-lavender-lilac/70 text-sm focus:ring-2 focus:ring-terracotta-300 focus:outline-none"
                     />
                   </div>
                 ))}
@@ -409,7 +409,7 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
               <div className="flex justify-center pt-4">
                 <button
                   onClick={advanceGroundingStep}
-                  className="px-8 py-3 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-cream-50 font-bold text-sm shadow-warm-sm flex items-center space-x-2 transition"
+                  className="px-8 py-3 rounded-2xl bg-slate-deep hover:bg-slate-soft text-pure font-bold text-sm shadow-calm-sm flex items-center space-x-2 transition"
                 >
                   <span>{groundingStep === 4 ? 'Complete Exercise' : 'Next Sense Step'}</span>
                   <ChevronRight className="w-4 h-4" />
@@ -418,13 +418,13 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
             </div>
           ) : (
             <div className="text-center py-10 space-y-4 max-w-lg mx-auto animate-fadeIn">
-              <div className="w-16 h-16 rounded-full bg-sage-light text-sage-dark flex items-center justify-center mx-auto">
+              <div className="w-16 h-16 rounded-full bg-sky-pale text-slate-deep flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
-              <h3 className="text-2xl font-display font-bold text-cocoa-800">
+              <h3 className="text-2xl font-display font-bold text-slate-deep">
                 You are firmly here. In this room. In this moment.
               </h3>
-              <p className="text-xs sm:text-sm text-cocoa-600 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-soft leading-relaxed">
                 Take a long, deep breath and feel your shoulders drop away from your ears. The catastrophe your mind was projecting is not happening right now.
               </p>
               <button
@@ -432,7 +432,7 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
                   setGroundingCompleted(false);
                   setGroundingStep(0);
                 }}
-                className="px-6 py-2.5 rounded-xl border border-peach-300 hover:bg-peach-50 text-xs font-bold text-cocoa-700 transition"
+                className="px-6 py-2.5 rounded-xl border border-lavender-lilac hover:bg-cloud text-xs font-bold text-slate-deep transition"
               >
                 Reset Grounding Exercise
               </button>
@@ -443,15 +443,15 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
 
       {/* --- TOOL 3: Thought Defuser / Heavy Thought Release --- */}
       {activeTool === 'defuser' && (
-        <section className="bg-white rounded-3xl p-6 sm:p-12 border border-peach-200 shadow-warm-sm text-center space-y-8">
+        <section className="bg-white rounded-3xl p-6 sm:p-12 border border-lavender-lilac/70 shadow-calm-sm text-center space-y-8">
           <div className="max-w-xl mx-auto space-y-3">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-rose-dark">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-lavender-deep">
               Cognitive Defusion
             </span>
-            <h2 className="text-2xl sm:text-3xl font-display font-bold text-cocoa-800">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold text-slate-deep">
               The Heavy Thought Release Chamber
             </h2>
-            <p className="text-xs sm:text-sm text-cocoa-500">
+            <p className="text-xs sm:text-sm text-slate-soft">
               Write down the harsh criticism, guilt, or fear that is tormenting your mind. Once typed, watch it dissolve into light.
             </p>
           </div>
@@ -467,7 +467,7 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
                 disabled={isDissolving}
                 placeholder="e.g. 'I am failing everyone,' 'I am not smart enough for this university,' 'I can't survive this semester'..."
                 rows={4}
-                className={`w-full p-5 rounded-2xl border border-peach-200 text-sm bg-cream-50 focus:ring-2 focus:ring-terracotta-300 focus:outline-none transition-all duration-1000 ${
+                className={`w-full p-5 rounded-2xl border border-lavender-lilac/70 text-sm bg-pure focus:ring-2 focus:ring-terracotta-300 focus:outline-none transition-all duration-1000 ${
                   isDissolving ? 'opacity-0 scale-95 blur-md' : 'opacity-100 scale-100'
                 }`}
               />
@@ -477,7 +477,7 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
               <button
                 onClick={handleReleaseThought}
                 disabled={isDissolving || !heavyThought.trim()}
-                className="px-8 py-3.5 rounded-2xl bg-cocoa-700 hover:bg-cocoa-800 disabled:opacity-50 text-cream-50 font-bold text-sm shadow-warm-sm flex items-center space-x-2 transition"
+                className="px-8 py-3.5 rounded-2xl bg-slate-deep hover:bg-slate-deep disabled:opacity-50 text-pure font-bold text-sm shadow-calm-sm flex items-center space-x-2 transition"
               >
                 <Feather className="w-4 h-4" />
                 <span>{isDissolving ? 'Dissolving Thought...' : 'Release and Let Go'}</span>
@@ -485,8 +485,8 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
             </div>
 
             {dissolved && (
-              <div className="p-4 rounded-2xl bg-sage-light text-cocoa-800 text-xs sm:text-sm animate-fadeIn border border-sage-soft">
-                <p className="font-semibold text-sage-dark mb-1">✓ The thought has dissolved.</p>
+              <div className="p-4 rounded-2xl bg-sky-pale text-slate-deep text-xs sm:text-sm animate-fadeIn border border-sky-muted/60">
+                <p className="font-semibold text-slate-deep mb-1">✓ The thought has dissolved.</p>
                 Thoughts are neurological events, not immutable truths. You are the sky; the thoughts are just passing storms.
               </div>
             )}
@@ -496,26 +496,26 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
 
       {/* --- TOOL 4: Mindful Pomodoro Study Timer --- */}
       {activeTool === 'pomodoro' && (
-        <section className="bg-white rounded-3xl p-6 sm:p-12 border border-peach-200 shadow-warm-sm text-center space-y-8">
+        <section className="bg-white rounded-3xl p-6 sm:p-12 border border-lavender-lilac/70 shadow-calm-sm text-center space-y-8">
           <div className="max-w-lg mx-auto space-y-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-terracotta-600">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-lavender-deep">
               Gentle Academic Rhythm
             </span>
-            <h2 className="text-2xl sm:text-3xl font-display font-bold text-cocoa-800">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold text-slate-deep">
               Mindful Student Focus Timer
             </h2>
-            <p className="text-xs sm:text-sm text-cocoa-500">
+            <p className="text-xs sm:text-sm text-slate-soft">
               Break studying into humane, low-pressure blocks with mandatory mindful breaks.
             </p>
           </div>
 
           {/* Timer Display */}
           <div className="py-6">
-            <div className="inline-block px-10 py-6 rounded-3xl bg-cream-100 border-2 border-peach-200">
-              <span className="text-5xl sm:text-7xl font-mono font-bold text-cocoa-800">
+            <div className="inline-block px-10 py-6 rounded-3xl bg-cloud border-2 border-lavender-lilac/70">
+              <span className="text-5xl sm:text-7xl font-mono font-bold text-slate-deep">
                 {formatTimer(timerSecondsLeft)}
               </span>
-              <p className="text-xs font-bold uppercase tracking-wider text-terracotta-600 mt-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-lavender-deep mt-2">
                 {timerMode === 'focus' ? '🎯 Mindful Focus Interval' : '☕ Gentle Micro-Break'}
               </p>
             </div>
@@ -525,14 +525,14 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
           <div className="flex justify-center gap-3">
             <button
               onClick={toggleTimer}
-              className="px-8 py-3.5 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-cream-50 font-bold text-sm shadow-warm-sm flex items-center space-x-2 transition"
+              className="px-8 py-3.5 rounded-2xl bg-slate-deep hover:bg-slate-soft text-pure font-bold text-sm shadow-calm-sm flex items-center space-x-2 transition"
             >
               {isTimerRunning ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
               <span>{isTimerRunning ? 'Pause' : 'Start Timer'}</span>
             </button>
             <button
               onClick={resetTimer}
-              className="p-3.5 rounded-2xl border border-peach-300 hover:bg-peach-50 text-cocoa-700 transition"
+              className="p-3.5 rounded-2xl border border-lavender-lilac hover:bg-cloud text-slate-deep transition"
               title="Reset Timer"
             >
               <RotateCcw className="w-5 h-5" />
@@ -540,9 +540,9 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
           </div>
 
           {/* Micro-Break Prompts */}
-          <div className="max-w-md mx-auto p-4 rounded-2xl bg-cream-50 border border-peach-200 text-xs text-cocoa-700 text-left space-y-2">
-            <p className="font-bold text-cocoa-800">What to do during your 5-minute break:</p>
-            <ul className="list-disc list-inside space-y-1 text-cocoa-600">
+          <div className="max-w-md mx-auto p-4 rounded-2xl bg-pure border border-lavender-lilac/70 text-xs text-slate-deep text-left space-y-2">
+            <p className="font-bold text-slate-deep">What to do during your 5-minute break:</p>
+            <ul className="list-disc list-inside space-y-1 text-slate-soft">
               <li>Drink half a glass of room-temperature water.</li>
               <li>Roll your shoulders backwards 5 times.</li>
               <li>Gaze out the window at the furthest point in the distance for 20 seconds.</li>

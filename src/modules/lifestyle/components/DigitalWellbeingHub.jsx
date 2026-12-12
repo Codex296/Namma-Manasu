@@ -56,10 +56,10 @@ export default function DigitalWellbeingHub() {
     <div className="space-y-10 animate-fadeIn">
       
       {/* 1. Technical Transparency Disclosure Banner */}
-      <section className="p-5 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs text-amber-950 flex items-start space-x-3.5">
-        <Info className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+      <section className="p-5 rounded-2xl bg-lavender-mist/60/80 border border-lavender-lilac text-xs text-slate-deep flex items-start space-x-3.5">
+        <Info className="w-5 h-5 text-lavender-deep shrink-0 mt-0.5" />
         <div className="space-y-1">
-          <p className="font-bold text-amber-900 text-sm">
+          <p className="font-bold text-slate-deep text-sm">
             Website vs. Native Operating System Capability Notice
           </p>
           <p className="leading-relaxed">
@@ -70,23 +70,23 @@ export default function DigitalWellbeingHub() {
       </section>
 
       {/* 2. Interactive Screen-Time Awareness & Reclaiming Calculator */}
-      <section className="bg-white rounded-3xl p-6 sm:p-8 border border-peach-200 shadow-warm-sm space-y-6">
+      <section className="bg-white rounded-3xl p-6 sm:p-8 border border-lavender-lilac/70 shadow-calm-sm space-y-6">
         <div className="space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-terracotta-600">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-lavender-deep">
             Compassionate Awareness Mirror
           </span>
-          <h2 className="text-xl sm:text-2xl font-display font-bold text-cocoa-800">
+          <h2 className="text-xl sm:text-2xl font-display font-bold text-slate-deep">
             What is Your Screen Time Actually Costing You?
           </h2>
-          <p className="text-xs sm:text-sm text-cocoa-500">
+          <p className="text-xs sm:text-sm text-slate-soft">
             Adjust the slider to your approximate daily leisure screen time (social media, short-form video, infinite feeds).
           </p>
         </div>
 
         <div className="space-y-4 max-w-xl">
-          <div className="flex justify-between items-center text-xs font-bold text-cocoa-800">
+          <div className="flex justify-between items-center text-xs font-bold text-slate-deep">
             <span>Estimated Daily Recreational Screen Time:</span>
-            <span className="text-terracotta-600 font-mono text-base">{dailyScreenHours} hours / day</span>
+            <span className="text-lavender-deep font-mono text-base">{dailyScreenHours} hours / day</span>
           </div>
           <input
             type="range"
@@ -95,9 +95,9 @@ export default function DigitalWellbeingHub() {
             step="0.5"
             value={dailyScreenHours}
             onChange={(e) => setDailyScreenHours(parseFloat(e.target.value))}
-            className="w-full accent-terracotta-500 cursor-pointer"
+            className="w-full accent-lavender-periwinkle cursor-pointer"
           />
-          <div className="flex justify-between text-[10px] text-cocoa-400">
+          <div className="flex justify-between text-[10px] text-slate-muted">
             <span>1 hr (Minimal)</span>
             <span>5 hrs (Average Student)</span>
             <span>12 hrs (Heavy)</span>
@@ -106,41 +106,41 @@ export default function DigitalWellbeingHub() {
 
         {/* Reframing Perspective Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-          <div className="p-4 rounded-2xl bg-cream-50 border border-peach-100 text-center space-y-1">
-            <span className="text-2xl font-mono font-bold text-cocoa-800">{annualHours}</span>
-            <p className="text-xs font-semibold text-cocoa-600">Hours per Year</p>
-            <p className="text-[10px] text-cocoa-400">Equivalent to {annualWakingDays} full waking days.</p>
+          <div className="p-4 rounded-2xl bg-pure border border-lavender-lilac/40 text-center space-y-1">
+            <span className="text-2xl font-mono font-bold text-slate-deep">{annualHours}</span>
+            <p className="text-xs font-semibold text-slate-soft">Hours per Year</p>
+            <p className="text-[10px] text-slate-muted">Equivalent to {annualWakingDays} full waking days.</p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-sage-light/60 border border-sage-soft text-center space-y-1">
-            <span className="text-2xl font-mono font-bold text-sage-dark">273 hrs</span>
-            <p className="text-xs font-semibold text-cocoa-700">Reclaimed with 45m/day</p>
-            <p className="text-[10px] text-cocoa-500">Shifting just 45 minutes of scroll time.</p>
+          <div className="p-4 rounded-2xl bg-sky-pale/60 border border-sky-muted/60 text-center space-y-1">
+            <span className="text-2xl font-mono font-bold text-slate-deep">273 hrs</span>
+            <p className="text-xs font-semibold text-slate-deep">Reclaimed with 45m/day</p>
+            <p className="text-[10px] text-slate-soft">Shifting just 45 minutes of scroll time.</p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-peach-100/60 border border-peach-200 text-center space-y-1">
-            <span className="text-2xl font-mono font-bold text-terracotta-700">+1 hr</span>
-            <p className="text-xs font-semibold text-cocoa-700">Daily Rest Restored</p>
-            <p className="text-[10px] text-cocoa-500">Enough to eliminate chronic exam sleep debt.</p>
+          <div className="p-4 rounded-2xl bg-lavender-mist/60 border border-lavender-lilac/70 text-center space-y-1">
+            <span className="text-2xl font-mono font-bold text-slate-deep">+1 hr</span>
+            <p className="text-xs font-semibold text-slate-deep">Daily Rest Restored</p>
+            <p className="text-[10px] text-slate-soft">Enough to eliminate chronic exam sleep debt.</p>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-cream-100 border border-peach-200 text-xs text-cocoa-700 leading-relaxed italic">
+        <div className="p-4 rounded-2xl bg-cloud border border-lavender-lilac/70 text-xs text-slate-deep leading-relaxed italic">
           "The goal is not puritanical perfection or living like a monk. Digital devices connect us to loved ones and learning. 
           The goal is simply ending unconscious, numbing consumption so you have enough energy left to live your actual life."
         </div>
       </section>
 
       {/* 3. The 15-Second Doomscroll Interrupter Simulation */}
-      <section className="bg-white rounded-3xl p-6 sm:p-8 border border-peach-200 shadow-warm-sm space-y-6">
+      <section className="bg-white rounded-3xl p-6 sm:p-8 border border-lavender-lilac/70 shadow-calm-sm space-y-6">
         <div className="space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-rose-dark">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-lavender-deep">
             Mindful Pause Simulation
           </span>
-          <h2 className="text-xl sm:text-2xl font-display font-bold text-cocoa-800">
+          <h2 className="text-xl sm:text-2xl font-display font-bold text-slate-deep">
             The "Before-You-Scroll" Breath Barrier
           </h2>
-          <p className="text-xs sm:text-sm text-cocoa-500">
+          <p className="text-xs sm:text-sm text-slate-soft">
             Whenever you catch your hand reflexively reaching to open Instagram, YouTube Shorts, or Reddit during study hours, 
             trigger this 15-second conscious pause first.
           </p>
@@ -148,51 +148,51 @@ export default function DigitalWellbeingHub() {
 
         {!barrierActive ? (
           <div className="text-center py-6 space-y-4 max-w-md mx-auto">
-            <div className="w-14 h-14 rounded-2xl bg-peach-100 text-terracotta-600 flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 rounded-2xl bg-lavender-mist text-lavender-deep flex items-center justify-center mx-auto">
               <Smartphone className="w-7 h-7" />
             </div>
             <button
               onClick={startBarrier}
-              className="px-6 py-3.5 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-cream-50 font-bold text-sm shadow-warm-sm flex items-center justify-center space-x-2 mx-auto transition"
+              className="px-6 py-3.5 rounded-2xl bg-slate-deep hover:bg-slate-soft text-pure font-bold text-sm shadow-calm-sm flex items-center justify-center space-x-2 mx-auto transition"
             >
               <Wind className="w-4 h-4" />
               <span>Simulate 15-Second Pause Barrier</span>
             </button>
-            <p className="text-[11px] text-cocoa-400">
+            <p className="text-[11px] text-slate-muted">
               Creates intentional cognitive friction between impulse and action.
             </p>
           </div>
         ) : (
-          <div className="p-6 rounded-2xl bg-cream-50 border border-peach-200 text-center space-y-4 max-w-md mx-auto animate-fadeIn">
+          <div className="p-6 rounded-2xl bg-pure border border-lavender-lilac/70 text-center space-y-4 max-w-md mx-auto animate-fadeIn">
             {!barrierCompleted ? (
               <>
-                <p className="text-xs uppercase font-bold text-terracotta-600 tracking-wider">
+                <p className="text-xs uppercase font-bold text-lavender-deep tracking-wider">
                   Pause • Take One Deep Physiological Sigh
                 </p>
-                <div className="text-4xl font-mono font-bold text-cocoa-800">
+                <div className="text-4xl font-mono font-bold text-slate-deep">
                   00:{barrierSeconds.toString().padStart(2, '0')}
                 </div>
-                <p className="text-xs text-cocoa-600 italic">
+                <p className="text-xs text-slate-soft italic">
                   "Am I opening this app because I am genuinely resting, or because I am avoiding feeling uncomfortable or tired?"
                 </p>
               </>
             ) : (
               <div className="space-y-3">
-                <CheckCircle2 className="w-10 h-10 text-sage-dark mx-auto" />
-                <h4 className="font-bold text-cocoa-800 text-sm">You paused. You reclaimed control.</h4>
-                <p className="text-xs text-cocoa-600">
+                <CheckCircle2 className="w-10 h-10 text-slate-deep mx-auto" />
+                <h4 className="font-bold text-slate-deep text-sm">You paused. You reclaimed control.</h4>
+                <p className="text-xs text-slate-soft">
                   You now have a conscious choice:
                 </p>
                 <div className="grid grid-cols-2 gap-2 pt-2">
                   <button
                     onClick={() => setBarrierActive(false)}
-                    className="p-2.5 rounded-xl bg-sage-light text-sage-dark text-xs font-bold hover:bg-sage-soft transition"
+                    className="p-2.5 rounded-xl bg-sky-pale text-slate-deep text-xs font-bold hover:bg-sky-light transition"
                   >
                     Put Phone Down & Breathe
                   </button>
                   <button
                     onClick={() => setBarrierActive(false)}
-                    className="p-2.5 rounded-xl border border-peach-300 text-cocoa-700 text-xs font-bold hover:bg-cream-100 transition"
+                    className="p-2.5 rounded-xl border border-lavender-lilac text-slate-deep text-xs font-bold hover:bg-cloud transition"
                   >
                     Proceed with 10m Timer
                   </button>
@@ -204,29 +204,29 @@ export default function DigitalWellbeingHub() {
       </section>
 
       {/* 4. Native OS Step-by-Step Configuration Guides */}
-      <section className="bg-white rounded-3xl p-6 sm:p-8 border border-peach-200 shadow-warm-sm space-y-6">
+      <section className="bg-white rounded-3xl p-6 sm:p-8 border border-lavender-lilac/70 shadow-calm-sm space-y-6">
         <div className="space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-sage-dark">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-deep">
             Actionable Device Adjustments
           </span>
-          <h2 className="text-xl sm:text-2xl font-display font-bold text-cocoa-800">
+          <h2 className="text-xl sm:text-2xl font-display font-bold text-slate-deep">
             How to Set Up Your Real Devices for Calm
           </h2>
-          <p className="text-xs sm:text-sm text-cocoa-500">
+          <p className="text-xs sm:text-sm text-slate-soft">
             Step-by-step instructions to turn off hyper-stimulating dopamine loops directly on your phone or laptop.
           </p>
         </div>
 
         {/* Platform Tabs */}
-        <div className="flex gap-2 border-b border-peach-200 pb-2">
+        <div className="flex gap-2 border-b border-lavender-lilac/70 pb-2">
           {DIGITAL_WELLBEING_GUIDES.map((guide, idx) => (
             <button
               key={idx}
               onClick={() => setSelectedPlatform(idx)}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
                 selectedPlatform === idx
-                  ? 'bg-cocoa-800 text-cream-50'
-                  : 'bg-peach-100/60 hover:bg-peach-200 text-cocoa-700'
+                  ? 'bg-slate-deep text-pure'
+                  : 'bg-lavender-mist/60 hover:bg-lavender-lilac text-slate-deep'
               }`}
             >
               {guide.platform}
@@ -235,14 +235,14 @@ export default function DigitalWellbeingHub() {
         </div>
 
         {/* Selected Guide Details */}
-        <div className="p-5 rounded-2xl bg-cream-50 border border-peach-200/80 space-y-4">
-          <h3 className="font-display font-bold text-base text-cocoa-800">
+        <div className="p-5 rounded-2xl bg-pure border border-lavender-lilac/70/80 space-y-4">
+          <h3 className="font-display font-bold text-base text-slate-deep">
             {DIGITAL_WELLBEING_GUIDES[selectedPlatform].title}
           </h3>
           <ul className="space-y-3">
             {DIGITAL_WELLBEING_GUIDES[selectedPlatform].steps.map((step, sIdx) => (
-              <li key={sIdx} className="flex items-start space-x-3 text-xs sm:text-sm text-cocoa-700 leading-relaxed">
-                <span className="w-5 h-5 rounded-full bg-peach-200 text-terracotta-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+              <li key={sIdx} className="flex items-start space-x-3 text-xs sm:text-sm text-slate-deep leading-relaxed">
+                <span className="w-5 h-5 rounded-full bg-lavender-lilac text-slate-deep font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
                   {sIdx + 1}
                 </span>
                 <span>{step}</span>

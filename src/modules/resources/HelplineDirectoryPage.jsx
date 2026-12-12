@@ -42,44 +42,44 @@ export default function HelplineDirectoryPage({ onNavigate, onOpenCrisis }) {
       
       {/* Directory Hero */}
       <section className="space-y-4">
-        <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-peach-100 text-terracotta-700 text-xs font-semibold">
+        <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-lavender-mist text-slate-deep text-xs font-semibold">
           <ShieldCheck className="w-4 h-4" />
           <span>Verified Directory • November 2026 Audit</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-display font-bold text-cocoa-800">
+        <h1 className="text-3xl sm:text-4xl font-display font-bold text-slate-deep">
           Verified Student & Crisis Helpline Directory
         </h1>
-        <p className="text-sm sm:text-base text-cocoa-600 max-w-3xl leading-relaxed">
+        <p className="text-sm sm:text-base text-slate-soft max-w-3xl leading-relaxed">
           Every helpline below has been manually verified for active operation, toll-free status, and counselor availability. 
           Calls are strictly confidential and free. You can remain completely anonymous.
         </p>
       </section>
 
       {/* Emergency vs General Support quick callout */}
-      <section className="p-4 sm:p-5 rounded-2xl bg-amber-50/70 border border-amber-200/90 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-950">
+      <section className="p-4 sm:p-5 rounded-2xl bg-lavender-mist/60/70 border border-lavender-lilac/90 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-deep">
         <div>
           <span className="font-bold block sm:inline mr-2">Need immediate physical ambulance or police dispatch?</span>
           <span>Call <strong>112</strong> (National Emergency) or <strong>108</strong> (Ambulance). For emotional crisis & suicide prevention, call <strong>14416</strong> (Tele-MANAS).</span>
         </div>
         <a
           href="tel:112"
-          className="px-3 py-1.5 rounded-lg bg-amber-700 text-white font-bold hover:bg-amber-800 transition shrink-0"
+          className="px-3 py-1.5 rounded-lg bg-slate-deep text-white font-bold hover:bg-slate-soft transition shrink-0"
         >
           Call 112
         </a>
       </section>
 
       {/* Search & Filters */}
-      <section className="bg-white rounded-3xl p-6 sm:p-8 border border-peach-200 shadow-warm-sm space-y-6">
+      <section className="bg-white rounded-3xl p-6 sm:p-8 border border-lavender-lilac/70 shadow-calm-sm space-y-6">
         <div className="flex flex-col md:flex-row gap-4">
           <div className="relative flex-1">
-            <Search className="w-5 h-5 text-cocoa-400 absolute left-4 top-1/2 -translate-y-1/2" />
+            <Search className="w-5 h-5 text-slate-muted absolute left-4 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by name, language (e.g. Kannada, Tamil, Hindi), or keyword..."
-              className="w-full pl-12 pr-4 py-3 rounded-2xl border border-peach-200 text-sm focus:ring-2 focus:ring-terracotta-300 focus:outline-none"
+              className="w-full pl-12 pr-4 py-3 rounded-2xl border border-lavender-lilac/70 text-sm focus:ring-2 focus:ring-terracotta-300 focus:outline-none"
             />
           </div>
         </div>
@@ -92,8 +92,8 @@ export default function HelplineDirectoryPage({ onNavigate, onOpenCrisis }) {
               onClick={() => setSelectedCategory(cat.id)}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
                 selectedCategory === cat.id
-                  ? 'bg-terracotta-500 text-cream-50 shadow-warm-sm'
-                  : 'bg-peach-100/60 hover:bg-peach-200/80 text-cocoa-700'
+                  ? 'bg-slate-deep text-pure shadow-calm-sm'
+                  : 'bg-lavender-mist/60 hover:bg-lavender-lilac/80 text-slate-deep'
               }`}
             >
               {cat.label}
@@ -102,7 +102,7 @@ export default function HelplineDirectoryPage({ onNavigate, onOpenCrisis }) {
         </div>
 
         {/* Results Count */}
-        <div className="text-xs text-cocoa-500 flex justify-between items-center pt-2 border-t border-peach-100">
+        <div className="text-xs text-slate-soft flex justify-between items-center pt-2 border-t border-lavender-lilac/40">
           <span>Showing {filteredHelplines.length} verified helpline resources</span>
           <span>Updated: November 2026</span>
         </div>
@@ -115,8 +115,8 @@ export default function HelplineDirectoryPage({ onNavigate, onOpenCrisis }) {
             key={helpline.id}
             className={`bg-white rounded-3xl p-6 sm:p-7 border transition-all duration-200 flex flex-col justify-between ${
               helpline.isEmergency 
-                ? 'border-red-200 shadow-warm-md hover:border-red-400' 
-                : 'border-peach-200 hover:border-terracotta-300 shadow-warm-sm hover:shadow-warm-md'
+                ? 'border-sky-muted shadow-calm-md hover:border-red-400' 
+                : 'border-lavender-lilac/70 hover:border-lavender-periwinkle shadow-calm-sm hover:shadow-calm-md'
             }`}
           >
             <div className="space-y-4">
@@ -124,41 +124,41 @@ export default function HelplineDirectoryPage({ onNavigate, onOpenCrisis }) {
               <div className="flex items-center justify-between gap-2">
                 <span className={`text-[10px] font-bold uppercase px-2.5 py-1 rounded-md ${
                   helpline.isEmergency 
-                    ? 'bg-red-100 text-red-700' 
+                    ? 'bg-sky-pale text-slate-deep' 
                     : helpline.is24x7 
-                    ? 'bg-sage-light text-sage-dark' 
-                    : 'bg-lavender-light text-lavender-dark'
+                    ? 'bg-sky-pale text-slate-deep' 
+                    : 'bg-lavender-mist text-lavender-deep'
                 }`}>
                   {helpline.is24x7 ? '24/7 Available' : helpline.timing || 'Standard Hours'}
                 </span>
-                <span className="text-[10px] text-cocoa-400 font-medium">
+                <span className="text-[10px] text-slate-muted font-medium">
                   Verified {helpline.verificationDate}
                 </span>
               </div>
 
               {/* Title & Operator */}
               <div>
-                <h3 className="font-display font-bold text-xl text-cocoa-800 leading-snug">
+                <h3 className="font-display font-bold text-xl text-slate-deep leading-snug">
                   {helpline.name}
                 </h3>
-                <p className="text-xs font-medium text-terracotta-600 mt-1">
+                <p className="text-xs font-medium text-lavender-deep mt-1">
                   {helpline.operator}
                 </p>
               </div>
 
-              <p className="text-xs text-cocoa-600 leading-relaxed">
+              <p className="text-xs text-slate-soft leading-relaxed">
                 {helpline.description}
               </p>
 
               {/* Languages */}
               <div className="space-y-1.5 pt-1">
-                <div className="flex items-center space-x-1.5 text-xs text-cocoa-500 font-semibold">
-                  <Languages className="w-3.5 h-3.5 text-terracotta-500" />
+                <div className="flex items-center space-x-1.5 text-xs text-slate-soft font-semibold">
+                  <Languages className="w-3.5 h-3.5 text-lavender-deep" />
                   <span>Supported Languages:</span>
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {helpline.languages.map((l, i) => (
-                    <span key={i} className="text-[10px] px-2 py-0.5 rounded-md bg-cream-100 text-cocoa-700 border border-peach-100">
+                    <span key={i} className="text-[10px] px-2 py-0.5 rounded-md bg-cloud text-slate-deep border border-lavender-lilac/40">
                       {l}
                     </span>
                   ))}
@@ -167,21 +167,21 @@ export default function HelplineDirectoryPage({ onNavigate, onOpenCrisis }) {
 
               {/* What to expect */}
               {helpline.whatToExpect && (
-                <div className="p-3 rounded-xl bg-peach-50/60 border border-peach-100 text-[11px] text-cocoa-700">
-                  <span className="font-bold text-cocoa-800 block mb-0.5">What happens when you dial:</span>
+                <div className="p-3 rounded-xl bg-cloud/60 border border-lavender-lilac/40 text-[11px] text-slate-deep">
+                  <span className="font-bold text-slate-deep block mb-0.5">What happens when you dial:</span>
                   {helpline.whatToExpect}
                 </div>
               )}
             </div>
 
             {/* Direct Call Button */}
-            <div className="pt-6 border-t border-peach-100 mt-6 space-y-2">
+            <div className="pt-6 border-t border-lavender-lilac/40 mt-6 space-y-2">
               <a
                 href={`tel:${helpline.number.replace(/\s+/g, '')}`}
-                className={`w-full py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center space-x-2 shadow-warm-sm transition group ${
+                className={`w-full py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center space-x-2 shadow-calm-sm transition group ${
                   helpline.isEmergency
-                    ? 'bg-red-600 hover:bg-red-700 text-white'
-                    : 'bg-terracotta-500 hover:bg-terracotta-600 text-cream-50'
+                    ? 'bg-slate-deep hover:bg-slate-deep text-white'
+                    : 'bg-slate-deep hover:bg-slate-soft text-pure'
                 }`}
               >
                 <PhoneCall className="w-4 h-4 group-hover:scale-110 transition-transform" />
@@ -191,7 +191,7 @@ export default function HelplineDirectoryPage({ onNavigate, onOpenCrisis }) {
               {helpline.altNumber && (
                 <a
                   href={`tel:${helpline.altNumber.replace(/\s+/g, '')}`}
-                  className="w-full py-2 px-3 rounded-lg text-center text-xs text-cocoa-600 hover:text-terracotta-700 block transition font-medium"
+                  className="w-full py-2 px-3 rounded-lg text-center text-xs text-slate-soft hover:text-slate-deep block transition font-medium"
                 >
                   Alt: {helpline.altNumber}
                 </a>
@@ -202,12 +202,12 @@ export default function HelplineDirectoryPage({ onNavigate, onOpenCrisis }) {
       </section>
 
       {/* FAQ on calling helplines */}
-      <section className="bg-white rounded-3xl p-6 sm:p-10 border border-peach-200 shadow-warm-sm space-y-6">
+      <section className="bg-white rounded-3xl p-6 sm:p-10 border border-lavender-lilac/70 shadow-calm-sm space-y-6">
         <div className="space-y-2">
-          <h2 className="text-2xl font-display font-bold text-cocoa-800">
+          <h2 className="text-2xl font-display font-bold text-slate-deep">
             Fears & Hesitations About Calling: What Really Happens
           </h2>
-          <p className="text-xs sm:text-sm text-cocoa-600">
+          <p className="text-xs sm:text-sm text-slate-soft">
             It is completely natural to feel anxious before dialing. Read these facts to reassure yourself.
           </p>
         </div>
@@ -216,21 +216,21 @@ export default function HelplineDirectoryPage({ onNavigate, onOpenCrisis }) {
           {HELPLINE_MYTHS_AND_FACTS.map((item, idx) => (
             <div
               key={idx}
-              className="rounded-2xl border border-peach-200 overflow-hidden"
+              className="rounded-2xl border border-lavender-lilac/70 overflow-hidden"
             >
               <button
                 onClick={() => toggleFaq(idx)}
-                className="w-full p-4 sm:p-5 text-left bg-cream-50 hover:bg-peach-50 flex items-center justify-between gap-4 font-bold text-cocoa-800 text-sm sm:text-base"
+                className="w-full p-4 sm:p-5 text-left bg-pure hover:bg-cloud flex items-center justify-between gap-4 font-bold text-slate-deep text-sm sm:text-base"
               >
                 <span className="flex items-center space-x-2">
-                  <HelpCircle className="w-5 h-5 text-terracotta-500 shrink-0" />
+                  <HelpCircle className="w-5 h-5 text-lavender-deep shrink-0" />
                   <span>{item.myth}</span>
                 </span>
-                {faqExpanded[idx] ? <ChevronUp className="w-5 h-5 text-cocoa-400" /> : <ChevronDown className="w-5 h-5 text-cocoa-400" />}
+                {faqExpanded[idx] ? <ChevronUp className="w-5 h-5 text-slate-muted" /> : <ChevronDown className="w-5 h-5 text-slate-muted" />}
               </button>
               {faqExpanded[idx] && (
-                <div className="p-5 bg-white border-t border-peach-100 text-xs sm:text-sm text-cocoa-700 leading-relaxed">
-                  <p className="font-semibold text-terracotta-700 mb-1">Answer:</p>
+                <div className="p-5 bg-white border-t border-lavender-lilac/40 text-xs sm:text-sm text-slate-deep leading-relaxed">
+                  <p className="font-semibold text-slate-deep mb-1">Answer:</p>
                   {item.fact}
                 </div>
               )}

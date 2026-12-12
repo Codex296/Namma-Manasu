@@ -34,21 +34,21 @@ export default function StudentLifestylePage({ onNavigate, onOpenCrisis }) {
       
       {/* Header */}
       <section className="space-y-4">
-        <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-peach-100 text-terracotta-700 text-xs font-semibold">
+        <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-lavender-mist text-slate-deep text-xs font-semibold">
           <Compass className="w-4 h-4" />
           <span>Student Lifestyle, Digital Habits & Awareness</span>
         </div>
-        <h1 className="text-3xl sm:text-5xl font-display font-bold text-cocoa-800 tracking-tight">
+        <h1 className="text-3xl sm:text-5xl font-display font-bold text-slate-deep tracking-tight">
           Restorative Living for High-Pressure Student Life
         </h1>
-        <p className="text-sm sm:text-base text-cocoa-600 max-w-3xl leading-relaxed">
+        <p className="text-sm sm:text-base text-slate-soft max-w-3xl leading-relaxed">
           Real college challenges require practical, non-punitive solutions. Reclaim your time from endless screens, 
           protect your sleep, set healthy boundaries with overbearing peers, and build a sustainable rhythm that supports your mental health.
         </p>
       </section>
 
       {/* Tabs Navigation */}
-      <div className="flex flex-wrap gap-2 border-b border-peach-200 pb-4">
+      <div className="flex flex-wrap gap-2 border-b border-lavender-lilac/70 pb-4">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -58,8 +58,8 @@ export default function StudentLifestylePage({ onNavigate, onOpenCrisis }) {
               onClick={() => setActiveTab(tab.id)}
               className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center space-x-2 transition-warm ${
                 isActive
-                  ? 'bg-terracotta-500 text-cream-50 shadow-warm-sm'
-                  : 'bg-white hover:bg-peach-100 text-cocoa-700 border border-peach-200'
+                  ? 'bg-slate-deep text-pure shadow-calm-sm'
+                  : 'bg-white hover:bg-lavender-mist text-slate-deep border border-lavender-lilac/70'
               }`}
             >
               <Icon className="w-4 h-4" />

@@ -1,55 +1,53 @@
 /**
  * NAMMA MANASU Design Tokens
- * Harmonious, warm, student-first palette & theme tokens
+ * Serene, airy, student-safe palette
  */
 export const PALETTE = {
-  cream: '#FFF8F0',     // Warm cream background
-  peach: '#F5D6C6',     // Soft peach secondary & card backgrounds
-  terracotta: '#C87558',// Terracotta primary action & emotional warmth
-  dustyRose: '#D99A9A', // Dusty rose delicate accents & grounding
-  lavender: '#B8A6CC',  // Muted lavender calm reflections & night modes
-  deepCocoa: '#45352F', // Deep cocoa high-contrast readable typography
-  mutedSage: '#A9B9A0', // Muted sage nature, breath, healing & reassurance
+  pureWhite: '#FFFFFF',
+  cloud: '#F8FAFD',
+  lavenderMist: '#F1EDFA',
+  softLilac: '#DDD5F0',
+  paleSkyBlue: '#DCEFFA',
+  lightBlue: '#BFDDF0',
+  mutedBlue: '#A9C9D8',
+  deepSlate: '#34465A',
+  mutedPeriwinkle: '#8585B5',
 };
 
 export const BRAND = {
   name: 'NAMMA MANASU',
   tagline: 'A little more understood. A little less alone.',
-  mission: 'A warm, safe, student-focused digital sanctuary providing free, immediate crisis connection, private emotional journaling, and evidence-backed wellbeing tools.',
+  mission: 'A quiet, welcoming student mental wellness space for reflection, grounding, and verified human support.',
   language: 'English only',
 };
 
 export const ARCHITECTURE_PILLARS = [
   {
     id: 'pillar-1',
-    dev: 'Developer 1 (Crisis & Safe Response)',
-    title: 'Crisis Support & Safe Lifelines',
-    description: 'Immediate 1-tap verified helpline connections, emergency vs general triage, interactive safety plan generator, and grounding de-escalators with zero logins or paywalls.',
+    dev: 'Pillar 1',
+    title: 'Immediate Support & Helplines',
+    description: 'Direct access to verified 24/7 crisis helplines and personal safety planning with zero logins or paywalls.',
     route: 'crisis',
-    color: 'terracotta',
   },
   {
     id: 'pillar-2',
-    dev: 'Developer 2 (Reflective Wellbeing)',
-    title: 'Emotional Check-In & Journaling',
-    description: '100% private client-side mood tracking, student-specific guided prompts, shoulder-surfing privacy shield, and gentle self-compassion insights.',
+    dev: 'Pillar 2',
+    title: 'Emotional Check-In & Reflection',
+    description: 'Private client-side mood check-ins, guided prompts, and a shoulder-surfing privacy shield.',
     route: 'journal',
-    color: 'lavender',
   },
   {
     id: 'pillar-3',
-    dev: 'Developer 3 (Somatic & Mindful Tools)',
-    title: 'Student Wellbeing & Focus Toolkit',
-    description: 'Interactive box breathing, 5-4-3-2-1 sensory grounding, ambient procedural audio soundscapes, and mindful study pomodoro timer.',
+    dev: 'Pillar 3',
+    title: 'Self-Help & Wellbeing Tools',
+    description: 'Box breathing, 5-4-3-2-1 sensory grounding, study-life balance planner, and digital wellbeing guides.',
     route: 'tools',
-    color: 'sage',
   },
   {
     id: 'pillar-4',
-    dev: 'Developer 4 (Knowledge & Stories)',
-    title: 'Verified Helplines & Student Voices',
-    description: 'Official directory of verified crisis lines with verification timestamps, demystified call guides, and honest student lived-experience stories.',
-    route: 'resources',
-    color: 'dustyRose',
+    dev: 'Pillar 4',
+    title: 'MANASU EARLY SUPPORT (Research)',
+    description: 'Explainable ML research prototype exploring longitudinal wellbeing check-ins with strict privacy safeguards.',
+    route: 'early-support',
   },
 ];
