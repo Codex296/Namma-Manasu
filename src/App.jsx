@@ -4,6 +4,7 @@ import Footer from './components/common/Footer';
 import CrisisModal from './components/common/CrisisModal';
 import CalmPageTransition from './components/dreamscape/CalmPageTransition';
 import ScrollCloudsBackground from './components/dreamscape/ScrollCloudsBackground';
+import FallingPetalsCanvas from './components/dreamscape/FallingPetalsCanvas';
 
 // Modular Page Components
 import HomePage from './modules/home/HomePage';
@@ -34,6 +35,7 @@ export default function App() {
   return (
     <div className="relative min-h-screen text-slate-deep flex flex-col font-sans selection:bg-lavender-lilac selection:text-slate-deep">
       <ScrollCloudsBackground />
+      <FallingPetalsCanvas />
       <Navbar
         currentRoute={currentRoute}
         onNavigate={handleNavigate}

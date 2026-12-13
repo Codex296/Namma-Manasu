@@ -5,6 +5,7 @@ import AnimatedSky from './AnimatedSky';
 import FloatingClouds from './FloatingClouds';
 import AtmosphericParticles from './AtmosphericParticles';
 import ParallaxArch from './ParallaxArch';
+import WisteriaCanopy from './WisteriaCanopy';
 import SoftButton from './SoftButton';
 
 export default function DreamscapeHero({ onNavigate, onOpenCrisis }) {
@@ -28,6 +29,7 @@ export default function DreamscapeHero({ onNavigate, onOpenCrisis }) {
         <FloatingClouds />
         <AtmosphericParticles />
         <ParallaxArch mouseOffset={mouseOffset} />
+        <WisteriaCanopy mouseOffset={mouseOffset} />
       </div>
 
       {/* Central Arched Composition */}
