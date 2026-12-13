@@ -18,7 +18,6 @@ import {
   Volume2
 } from 'lucide-react';
 import { HELPLINES_DATA, HELPLINE_MYTHS_AND_FACTS } from '../../constants/helplinesData';
-import { audioEngine } from '../../utils/audioEngine';
 
 export default function CrisisSupportPage({ onNavigate }) {
   const [activeTab, setActiveTab] = useState('immediate'); // 'immediate' | 'safety-plan' | 'faq'

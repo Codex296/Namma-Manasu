@@ -62,7 +62,6 @@ Designed with a calm, dreamy pastel sky and classical architectural framing:
 │   │   └── early-support/   # EarlySupportPage (MANASU EARLY SUPPORT UI)
 │   ├── pages/               # AboutPage, PrivacyPage, ContactPage
 │   ├── services/api.js      # FastAPI backend client (VITE_API_BASE_URL)
-│   └── utils/audioEngine.js # Web Audio API ambient soundscapes
 ├── ml-service/
 │   ├── api/main.py          # FastAPI backend
 │   ├── database/schema.sql  # PostgreSQL relational schema

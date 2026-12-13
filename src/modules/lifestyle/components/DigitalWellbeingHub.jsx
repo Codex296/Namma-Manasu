@@ -17,7 +17,6 @@ import {
   Laptop
 } from 'lucide-react';
 import { DIGITAL_WELLBEING_GUIDES } from '../../../constants/lifestyleData';
-import { audioEngine } from '../../../utils/audioEngine';
 
 export default function DigitalWellbeingHub() {
   const [dailyScreenHours, setDailyScreenHours] = useState(5.5);
@@ -33,7 +32,6 @@ export default function DigitalWellbeingHub() {
     setBarrierActive(true);
     setBarrierCompleted(false);
     setBarrierSeconds(15);
-    audioEngine.playChime(528, 2);
 
     let sec = 15;
     const interval = setInterval(() => {
@@ -42,7 +40,6 @@ export default function DigitalWellbeingHub() {
       if (sec <= 0) {
         clearInterval(interval);
         setBarrierCompleted(true);
-        audioEngine.playChime(639, 2);
       }
     }, 1000);
   };

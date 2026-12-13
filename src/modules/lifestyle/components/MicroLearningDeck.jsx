@@ -14,7 +14,6 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { MICRO_LEARNING_CARDS } from '../../../constants/lifestyleData';
-import { audioEngine } from '../../../utils/audioEngine';
 
 export default function MicroLearningDeck() {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -32,18 +31,15 @@ export default function MicroLearningDeck() {
   const handleNext = () => {
     setIsFlipped(false);
     setCurrentIndex((prev) => (prev + 1) % filteredCards.length);
-    audioEngine.playChime(528, 1);
   };
 
   const handlePrev = () => {
     setIsFlipped(false);
     setCurrentIndex((prev) => (prev - 1 + filteredCards.length) % filteredCards.length);
-    audioEngine.playChime(432, 1);
   };
 
   const toggleFlip = () => {
     setIsFlipped(!isFlipped);
-    audioEngine.playChime(isFlipped ? 432 : 528, 1);
   };
 
   return (

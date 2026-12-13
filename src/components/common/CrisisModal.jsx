@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { PhoneCall, X, Wind, ArrowRight, LifeBuoy } from 'lucide-react';
-import { audioEngine } from '../../utils/audioEngine';
 
 export default function CrisisModal({ isOpen, onClose, onNavigate }) {
   const [breathePhase, setBreathePhase] = useState('Inhale gently');
@@ -22,7 +21,6 @@ export default function CrisisModal({ isOpen, onClose, onNavigate }) {
         currentIdx = (currentIdx + 1) % phases.length;
         timer = phases[currentIdx].duration;
         setBreathePhase(phases[currentIdx].name);
-        audioEngine.playChime(currentIdx === 0 ? 528 : 432, 1.5);
       }
       setSecondsLeft(timer);
     }, 1000);

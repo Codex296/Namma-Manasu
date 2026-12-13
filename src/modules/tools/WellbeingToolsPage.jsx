@@ -16,11 +16,8 @@ import {
   Flame, 
   Coffee,
   Check,
-  ChevronRight,
-  Music
+  ChevronRight
 } from 'lucide-react';
-import { audioEngine } from '../../utils/audioEngine';
-import SpotifyCalmPlayer from '../../components/dreamscape/SpotifyCalmPlayer';
 
 export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
   const [activeTool, setActiveTool] = useState('breathing'); // 'breathing' | 'grounding' | 'defuser' | 'pomodoro' | 'soundscapes'
@@ -71,7 +68,6 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
     let seconds = currentModeSteps[0].duration;
     setBreathPhase(currentModeSteps[0].label);
     setBreathTimer(seconds);
-    audioEngine.playChime(528, 1);
 
     const interval = setInterval(() => {
       seconds -= 1;
@@ -82,7 +78,6 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
         }
         seconds = currentModeSteps[stepIndex].duration;
         setBreathPhase(currentModeSteps[stepIndex].label);
-        audioEngine.playChime(stepIndex === 0 ? 528 : 432, 1);
       }
       setBreathTimer(seconds);
     }, 1000);
@@ -165,10 +160,8 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
   const advanceGroundingStep = () => {
     if (groundingStep < 4) {
       setGroundingStep(groundingStep + 1);
-      audioEngine.playChime(528, 1);
     } else {
       setGroundingCompleted(true);
-      audioEngine.playChime(639, 2);
     }
   };
 
@@ -180,7 +173,6 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
   const handleReleaseThought = () => {
     if (!heavyThought.trim()) return;
     setIsDissolving(true);
-    audioEngine.playChime(396, 2.5);
     setTimeout(() => {
       setIsDissolving(false);
       setDissolved(true);
@@ -200,7 +192,6 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
     const interval = setInterval(() => {
       setTimerSecondsLeft((prev) => {
         if (prev <= 1) {
-          audioEngine.playChime(528, 3);
           if (timerMode === 'focus') {
             setTimerMode('break');
             setTimerDuration(5 * 60);
@@ -255,7 +246,6 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
           { id: 'grounding', label: '5-4-3-2-1 Sensory Grounding', icon: Eye },
           { id: 'defuser', label: 'Thought Release Chamber', icon: Feather },
           { id: 'pomodoro', label: 'Mindful Study Timer', icon: Clock },
-          { id: 'music', label: 'Calming Music (Spotify)', icon: Music },
         ].map((t) => {
           const Icon = t.icon;
           const isActive = activeTool === t.id;
@@ -553,9 +543,6 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
           </div>
         </section>
       )}
-
-      {/* --- TOOL 5: Calming Spotify Music --- */}
-      {activeTool === 'music' && <SpotifyCalmPlayer />}
 
     </div>
   );
