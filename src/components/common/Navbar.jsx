@@ -7,6 +7,7 @@ export default function Navbar({ currentRoute, onNavigate, onOpenCrisis }) {
   const navLinks = [
     { id: 'home', label: 'Home' },
     { id: 'journal', label: 'Check-in' },
+    { id: 'buddy', label: 'Manasu Buddy' },
     { id: 'helplines', label: 'Find Support' },
     { id: 'tools', label: 'Self-help' },
     { id: 'lifestyle', label: 'My Wellbeing' },

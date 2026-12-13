@@ -45,6 +45,11 @@ export default function Footer({ onNavigate, onOpenCrisis }) {
                 </button>
               </li>
               <li>
+                <button onClick={() => onNavigate('buddy')} className="hover:text-slate-deep transition-calm">
+                  MANASU BUDDY
+                </button>
+              </li>
+              <li>
                 <button onClick={() => onNavigate('early-support')} className="hover:text-slate-deep transition-calm">
                   MANASU EARLY SUPPORT (ML)
                 </button>

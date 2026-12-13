@@ -12,6 +12,7 @@ import JournalPage from './modules/journal/JournalPage';
 import WellbeingToolsPage from './modules/tools/WellbeingToolsPage';
 import StudentLifestylePage from './modules/lifestyle/StudentLifestylePage';
 import EarlySupportPage from './modules/early-support/EarlySupportPage';
+import BuddyHomePage from './modules/buddy/BuddyHomePage';
 import HelplineDirectoryPage from './modules/resources/HelplineDirectoryPage';
 import ArticlesAndStoriesPage from './modules/resources/ArticlesAndStoriesPage';
 import AboutPage from './pages/AboutPage';
@@ -58,6 +59,9 @@ export default function App() {
         )}
         {currentRoute === 'early-support' && (
           <EarlySupportPage onNavigate={handleNavigate} onOpenCrisis={handleOpenCrisis} />
+        )}
+        {currentRoute === 'buddy' && (
+          <BuddyHomePage onNavigate={handleNavigate} onOpenCrisis={handleOpenCrisis} />
         )}
         {currentRoute === 'helplines' && (
           <HelplineDirectoryPage onNavigate={handleNavigate} onOpenCrisis={handleOpenCrisis} />

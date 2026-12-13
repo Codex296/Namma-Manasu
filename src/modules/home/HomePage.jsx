@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Wind, Compass, BookOpen, BrainCircuit } from 'lucide-react';
+import { ArrowRight, Wind, Compass, BookOpen, BrainCircuit, Users } from 'lucide-react';
 import DreamscapeHero from '../../components/dreamscape/DreamscapeHero';
 import DreamscapeSection from '../../components/dreamscape/DreamscapeSection';
 
@@ -77,6 +77,30 @@ export default function HomePage({ onNavigate, onOpenCrisis }) {
         </div>
       </DreamscapeSection>
 
+      {/* MANASU BUDDY Feature Section */}
+      <DreamscapeSection className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="p-8 sm:p-10 rounded-2xl bg-sky-pale/55 border border-sky-muted/70 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-xl">
+            <div className="inline-flex items-center space-x-2 text-xs font-semibold text-lavender-periwinkle">
+              <Users className="w-4 h-4" />
+              <span>MANASU BUDDY</span>
+            </div>
+            <h2 className="text-xl sm:text-2xl font-display font-semibold text-slate-deep">
+              Find Your People. Feel Less Alone.
+            </h2>
+            <p className="text-sm text-slate-soft leading-relaxed">
+              Sometimes, having someone beside you changes everything. Connect with verified college peers who share your interests, study habits, and campus spaces.
+            </p>
+          </div>
+          <button
+            onClick={() => onNavigate('buddy')}
+            className="px-6 py-3 rounded-full bg-slate-deep hover:bg-slate-soft text-pure font-semibold text-sm transition-calm shrink-0 self-start md:self-center shadow-calm-sm"
+          >
+            Explore Manasu Buddy
+          </button>
+        </div>
+      </DreamscapeSection>
+
       {/* 3. Subtle Introduction to MANASU EARLY SUPPORT */}
       <DreamscapeSection className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="p-8 sm:p-10 rounded-2xl bg-lavender-mist/70 border border-lavender-lilac/70 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -97,6 +121,30 @@ export default function HomePage({ onNavigate, onOpenCrisis }) {
             className="px-5 py-2.5 rounded-full bg-pure hover:bg-cloud text-slate-deep border border-lavender-lilac font-semibold text-sm transition-calm shrink-0 self-start md:self-center shadow-calm-sm"
           >
             Learn about the research
+          </button>
+        </div>
+      </DreamscapeSection>
+
+      {/* MANASU BUDDY Feature Section */}
+      <DreamscapeSection className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="p-8 sm:p-10 rounded-2xl bg-sky-pale/55 border border-sky-muted/70 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-xl">
+            <div className="inline-flex items-center space-x-2 text-xs font-semibold text-lavender-periwinkle">
+              <Users className="w-4 h-4" />
+              <span>MANASU BUDDY</span>
+            </div>
+            <h2 className="text-xl sm:text-2xl font-display font-semibold text-slate-deep">
+              Find Your People. Feel Less Alone.
+            </h2>
+            <p className="text-sm text-slate-soft leading-relaxed">
+              Sometimes, having someone beside you changes everything. Connect with verified college peers who share your interests, study habits, and campus spaces.
+            </p>
+          </div>
+          <button
+            onClick={() => onNavigate('buddy')}
+            className="px-6 py-3 rounded-full bg-slate-deep hover:bg-slate-soft text-pure font-semibold text-sm transition-calm shrink-0 self-start md:self-center shadow-calm-sm"
+          >
+            Explore Manasu Buddy
           </button>
         </div>
       </DreamscapeSection>
