@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { Users, MapPin, MessageCircle, UserCheck, Settings, ShieldCheck } from 'lucide-react';
+import { Users, MapPin, MessageCircle, UserCheck, Settings, ShieldCheck, Radar } from 'lucide-react';
+import BuddyRadarPage from './BuddyRadarPage';
 import BuddyOnboardingPage from './BuddyOnboardingPage';
 import BuddyDiscoveryPage from './BuddyDiscoveryPage';
 import BuddyMapPage from './BuddyMapPage';
 import BuddyChatPage from './BuddyChatPage';
 
 export default function BuddyHomePage({ onOpenCrisis }) {
-  const [activeTab, setActiveTab] = useState('discover'); // 'discover' | 'map' | 'connections' | 'chat' | 'profile'
+  const [activeTab, setActiveTab] = useState('radar'); // 'radar' | 'discover' | 'map' | 'connections' | 'chat' | 'profile'
   const [userProfile, setUserProfile] = useState(() => {
     try {
       const saved = localStorage.getItem('namma_manasu_buddy_profile');
@@ -104,7 +105,8 @@ export default function BuddyHomePage({ onOpenCrisis }) {
       {/* Sub-navigation */}
       <div className="flex flex-wrap gap-2 border-b border-lavender-lilac/50 pb-4">
         {[
-          { id: 'discover', label: 'Find your people', icon: Users },
+          { id: 'radar', label: 'Buddy Radar', icon: Radar },
+          { id: 'discover', label: 'Browse Profiles', icon: Users },
           { id: 'map', label: 'Campus Map', icon: MapPin },
           { id: 'connections', label: `My Buddies (${connections.length})`, icon: UserCheck },
           { id: 'chat', label: 'Messages', icon: MessageCircle },
@@ -130,6 +132,15 @@ export default function BuddyHomePage({ onOpenCrisis }) {
       </div>
 
       {/* Tab Content */}
+      {activeTab === 'radar' && (
+        <BuddyRadarPage
+          userProfile={userProfile}
+          sentRequests={sentRequests}
+          onSendRequest={handleSendRequest}
+          onBrowseProfiles={() => setActiveTab('discover')}
+        />
+      )}
+
       {activeTab === 'discover' && (
         <BuddyDiscoveryPage
           userProfile={userProfile}

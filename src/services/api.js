@@ -50,4 +50,14 @@ export const apiClient = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  updateBuddyLocation: (payload) =>
+    request('/buddy/location', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  scanNearbyBuddies: (payload) =>
+    request('/buddy/radar/scan', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 };

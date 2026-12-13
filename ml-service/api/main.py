@@ -4,8 +4,9 @@ Provides endpoints for consent, voluntary check-ins, follow-ups, and ML status/p
 """
 
 import os
+import math
 from typing import Optional, Dict, Any, List
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from fastapi import FastAPI, HTTPException, Header, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -145,3 +146,90 @@ def ml_predict(payload: PredictRequest):
     if not result.get("available"):
         raise HTTPException(status_code=503, detail=result.get("message"))
     return result
+
+
+# =============================================================================
+# MANASU BUDDY — Live Nearby Radar Endpoints (Geospatial, Privacy-First)
+# =============================================================================
+
+BUDDY_LOCATIONS: Dict[str, Dict[str, Any]] = {}
+
+
+def haversine_meters(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    r = 6371000.0
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    dphi = math.radians(lat2 - lat1)
+    dlambda = math.radians(lon2 - lon1)
+    a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
+    return 2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+
+class BuddyLocationUpdate(BaseModel):
+    participant_id: str = Field(..., min_length=4, max_length=64)
+    display_name: str = Field(..., min_length=1, max_length=80)
+    college_verified: bool = False
+    is_discoverable: bool = False
+    location_enabled: bool = False
+    lat: Optional[float] = Field(None, ge=-90, le=90)
+    lng: Optional[float] = Field(None, ge=-180, le=180)
+    interests: List[str] = []
+    buddy_types: List[str] = []
+
+
+class BuddyRadarScanRequest(BaseModel):
+    participant_id: str = Field(..., min_length=4, max_length=64)
+    lat: float = Field(..., ge=-90, le=90)
+    lng: float = Field(..., ge=-180, le=180)
+    radius_meters: int = Field(1000, ge=100, le=10000)
+
+
+@app.post("/buddy/location")
+def update_buddy_location(payload: BuddyLocationUpdate):
+    if not payload.location_enabled or not payload.is_discoverable:
+        BUDDY_LOCATIONS.pop(payload.participant_id, None)
+        return {"status": "cleared", "location_enabled": False}
+
+    if not payload.college_verified:
+        raise HTTPException(status_code=403, detail="College verification is required for Buddy Radar.")
+
+    if payload.lat is None or payload.lng is None:
+        raise HTTPException(status_code=400, detail="Latitude and longitude are required when location sharing is enabled.")
+
+    BUDDY_LOCATIONS[payload.participant_id] = {
+        "participant_id": payload.participant_id,
+        "display_name": payload.display_name,
+        "lat": payload.lat,
+        "lng": payload.lng,
+        "interests": payload.interests,
+        "buddy_types": payload.buddy_types,
+        "updated_at": datetime.now(timezone.utc),
+    }
+    return {"status": "updated", "location_enabled": True}
+
+
+@app.post("/buddy/radar/scan")
+def scan_nearby_buddies(payload: BuddyRadarScanRequest):
+    now = datetime.now(timezone.utc)
+    freshness_cutoff = now - timedelta(minutes=30)
+    nearby = []
+
+    for pid, record in list(BUDDY_LOCATIONS.items()):
+        if pid == payload.participant_id:
+            continue
+        if record["updated_at"] < freshness_cutoff:
+            continue
+        dist = haversine_meters(payload.lat, payload.lng, record["lat"], record["lng"])
+        if dist <= payload.radius_meters:
+            # Round coordinates to ~110m precision so exact GPS is never exposed
+            nearby.append({
+                "id": pid,
+                "displayName": record["display_name"],
+                "approxLat": round(record["lat"], 3),
+                "approxLng": round(record["lng"], 3),
+                "approxDistanceMeters": int(round(dist, -1)),
+                "interests": record.get("interests", []),
+                "buddyTypes": record.get("buddy_types", []),
+            })
+
+    nearby.sort(key=lambda x: x["approxDistanceMeters"])
+    return {"count": len(nearby), "buddies": nearby, "radius_meters": payload.radius_meters}
