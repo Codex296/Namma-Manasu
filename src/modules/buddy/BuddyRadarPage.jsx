@@ -45,6 +45,7 @@ export default function BuddyRadarPage({
   const [nearbyBuddies, setNearbyBuddies] = useState([]);
   const [viewMode, setViewMode] = useState('map'); // 'map' | 'list'
   const [locationSharing, setLocationSharing] = useState(false);
+  const [sharingNotice, setSharingNotice] = useState('');
 
   const participantId = userProfile?.collegeEmail || 'local-student-preview';
 
@@ -61,44 +62,54 @@ export default function BuddyRadarPage({
 
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        setUserCoords([lat, lng]);
-        setStatusText('Looking around your campus...');
+        try {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          setUserCoords([lat, lng]);
+          setStatusText('Looking around your campus...');
 
-        if (locationSharing && userProfile?.isDiscoverable) {
-          await apiClient.updateBuddyLocation({
+          if (locationSharing && userProfile?.isDiscoverable) {
+            const locRes = await apiClient.updateBuddyLocation({
+              participant_id: participantId,
+              display_name: userProfile.displayName || 'Student',
+              college_verified: Boolean(userProfile.isVerifiedPreview),
+              is_discoverable: Boolean(userProfile.isDiscoverable),
+              location_enabled: true,
+              lat,
+              lng,
+              interests: userProfile.interests || [],
+              buddy_types: userProfile.buddyTypes || [],
+            });
+            if (!locRes.ok) {
+              setPhase('error');
+              setErrorMessage(locRes.error || 'Could not update your location sharing status.');
+              return;
+            }
+          }
+
+          setStatusText('Searching for nearby buddies...');
+          const res = await apiClient.scanNearbyBuddies({
             participant_id: participantId,
-            display_name: userProfile.displayName || 'Student',
-            college_verified: Boolean(userProfile.isVerifiedPreview),
-            is_discoverable: Boolean(userProfile.isDiscoverable),
-            location_enabled: true,
             lat,
             lng,
-            interests: userProfile.interests || [],
-            buddy_types: userProfile.buddyTypes || [],
+            radius_meters: overrideRadius,
           });
-        }
 
-        setStatusText('Searching for nearby buddies...');
-        const res = await apiClient.scanNearbyBuddies({
-          participant_id: participantId,
-          lat,
-          lng,
-          radius_meters: overrideRadius,
-        });
+          if (!res.ok) {
+            setPhase('error');
+            setErrorMessage(
+              res.error ||
+                'Unable to reach the Buddy Radar backend service. Please ensure the FastAPI backend is running.'
+            );
+            return;
+          }
 
-        if (!res.ok) {
+          setNearbyBuddies(res.data?.buddies || []);
+          setPhase('results');
+        } catch (e) {
           setPhase('error');
-          setErrorMessage(
-            res.error ||
-              'Unable to reach the Buddy Radar backend service. Please ensure the FastAPI backend is running.'
-          );
-          return;
+          setErrorMessage(e?.message || 'Unexpected error during nearby scan.');
         }
-
-        setNearbyBuddies(res.data?.buddies || []);
-        setPhase('results');
       },
       (err) => {
         setPhase('error');
@@ -106,16 +117,29 @@ export default function BuddyRadarPage({
           setErrorMessage(
             'Location permission was denied. You can still browse buddy profiles without sharing your location.'
           );
+        } else if (err.code === 2) {
+          setErrorMessage(
+            'Your device location is currently unavailable. Check that Location Services are enabled in your OS/browser.'
+          );
+        } else if (err.code === 3) {
+          setErrorMessage(
+            'Getting your location timed out. Please ensure Location Services are enabled and try again.'
+          );
         } else {
           setErrorMessage('Could not determine your current location. Please try again.');
         }
       },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
     );
   };
 
   const handleToggleLocationSharing = async () => {
     const next = !locationSharing;
+    setSharingNotice('');
+    if (next && (!userProfile || !userProfile.isDiscoverable)) {
+      setSharingNotice('Create and opt in to a Buddy Profile first to share your location.');
+      return;
+    }
     setLocationSharing(next);
     if (!next) {
       await apiClient.updateBuddyLocation({
@@ -124,6 +148,18 @@ export default function BuddyRadarPage({
         college_verified: Boolean(userProfile?.isVerifiedPreview),
         is_discoverable: Boolean(userProfile?.isDiscoverable),
         location_enabled: false,
+      });
+    } else if (userCoords && userProfile?.isDiscoverable) {
+      await apiClient.updateBuddyLocation({
+        participant_id: participantId,
+        display_name: userProfile.displayName || 'Student',
+        college_verified: Boolean(userProfile.isVerifiedPreview),
+        is_discoverable: Boolean(userProfile.isDiscoverable),
+        location_enabled: true,
+        lat: userCoords[0],
+        lng: userCoords[1],
+        interests: userProfile.interests || [],
+        buddy_types: userProfile.buddyTypes || [],
       });
     }
   };
@@ -155,6 +191,12 @@ export default function BuddyRadarPage({
           {locationSharing ? 'Location Sharing: On' : 'Location Sharing: Off'}
         </button>
       </div>
+
+      {sharingNotice && (
+        <p className="text-xs font-semibold text-slate-deep bg-lavender-mist/70 px-4 py-2.5 rounded-xl border border-lavender-lilac">
+          {sharingNotice}
+        </p>
+      )}
 
       {/* IDLE: Buddy Radar Home Screen */}
       {phase === 'idle' && (
