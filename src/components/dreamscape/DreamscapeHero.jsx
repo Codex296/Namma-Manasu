@@ -1,44 +1,28 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, LifeBuoy, Heart } from 'lucide-react';
 import AnimatedSky from './AnimatedSky';
 import FloatingClouds from './FloatingClouds';
 import AtmosphericParticles from './AtmosphericParticles';
-import ParallaxArch from './ParallaxArch';
-import WisteriaCanopy from './WisteriaCanopy';
 import SoftButton from './SoftButton';
 
 export default function DreamscapeHero({ onNavigate, onOpenCrisis }) {
-  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
   const shouldReduceMotion = useReducedMotion();
-
-  const handleMouseMove = (e) => {
-    if (shouldReduceMotion) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setMouseOffset({ x, y });
-  };
 
   return (
     <AnimatedSky className="min-h-[88vh] flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 pt-16 pb-12">
-      <div
-        onMouseMove={handleMouseMove}
-        className="absolute inset-0"
-      >
+      <div className="absolute inset-0 pointer-events-none">
         <FloatingClouds />
         <AtmosphericParticles />
-        <ParallaxArch mouseOffset={mouseOffset} />
-        <WisteriaCanopy mouseOffset={mouseOffset} />
       </div>
 
-      {/* Central Arched Composition */}
-      <div className="relative z-10 max-w-2xl mx-auto text-center space-y-6 pt-6">
+      {/* Central Open Composition */}
+      <div className="relative z-20 max-w-2xl mx-auto text-center space-y-6 pt-6">
         <motion.p
           initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: 'easeOut' }}
-          className="text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-pure/95 drop-shadow-sm"
+          className="text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-slate-deep/90"
         >
           NAMMA MANASU · STUDENT SANCTUARY
         </motion.p>
@@ -47,7 +31,7 @@ export default function DreamscapeHero({ onNavigate, onOpenCrisis }) {
           initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="text-4xl sm:text-6xl md:text-[64px] font-display font-semibold text-pure leading-[1.08] tracking-tight drop-shadow-sm"
+          className="text-4xl sm:text-6xl md:text-[62px] font-display font-semibold text-slate-deep leading-[1.1] tracking-tight"
         >
           A little more understood.
           <br />
@@ -58,7 +42,7 @@ export default function DreamscapeHero({ onNavigate, onOpenCrisis }) {
           initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="text-base sm:text-lg text-pure/95 max-w-lg mx-auto leading-relaxed font-medium drop-shadow-sm"
+          className="text-base sm:text-lg text-slate-soft max-w-lg mx-auto leading-relaxed font-medium"
         >
           Your peaceful space to check in with yourself, find support and take things one day at a time.
         </motion.p>
@@ -69,13 +53,13 @@ export default function DreamscapeHero({ onNavigate, onOpenCrisis }) {
           transition={{ duration: 0.75, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5"
         >
-          <SoftButton variant="primary" onClick={() => onNavigate('journal')}>
+          <SoftButton variant="slate" onClick={() => onNavigate('journal')}>
             <span>Take a moment</span>
             <ArrowRight className="w-4 h-4" />
           </SoftButton>
 
-          <SoftButton variant="secondary" onClick={onOpenCrisis}>
-            <LifeBuoy className="w-4 h-4" />
+          <SoftButton variant="primary" onClick={onOpenCrisis}>
+            <LifeBuoy className="w-4 h-4 text-lavender-periwinkle" />
             <span>Find support</span>
           </SoftButton>
         </motion.div>
@@ -89,7 +73,7 @@ export default function DreamscapeHero({ onNavigate, onOpenCrisis }) {
         >
           <button
             onClick={() => onNavigate('journal')}
-            className="mx-auto w-full max-w-xs p-5 rounded-3xl bg-pure/75 hover:bg-pure/90 backdrop-blur-md border border-pure/80 shadow-glass transition-calm text-center space-y-2 animate-float-gentle"
+            className="mx-auto w-full max-w-xs p-5 rounded-3xl bg-pure/80 hover:bg-pure/95 backdrop-blur-md border border-pure shadow-glass transition-calm text-center space-y-2 animate-float-gentle"
           >
             <div className="flex items-center justify-center space-x-1.5 text-[11px] font-semibold uppercase tracking-wider text-lavender-periwinkle">
               <Heart className="w-3.5 h-3.5 fill-lavender-periwinkle" />

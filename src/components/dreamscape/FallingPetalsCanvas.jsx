@@ -2,10 +2,10 @@ import React, { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
 
 const PETAL_PALETTES = [
-  ['#D9C9F5', '#F5D9E9'],
-  ['#CBB8F0', '#FFFFFF'],
-  ['#F5D9E9', '#F8E3D5'],
-  ['#D7ECFA', '#E9DFF9'],
+  ['#FFC2DE', '#FFFFFF'],
+  ['#F5D9E9', '#FFEBF3'],
+  ['#F2A8C2', '#FFD6E7'],
+  ['#FFD6E7', '#FFF5F9'],
 ];
 
 export default function FallingPetalsCanvas() {
@@ -35,34 +35,38 @@ export default function FallingPetalsCanvas() {
     window.addEventListener('resize', resize);
 
     const isMobile = width < 768;
-    const count = isMobile ? 18 : Math.min(42, Math.max(22, Math.floor((width * height) / 36000)));
+    const count = isMobile ? 20 : Math.min(48, Math.max(26, Math.floor((width * height) / 32000)));
 
-    const petals = Array.from({ length: count }, () => {
+    const spawnPetal = (initial = false) => {
       const z = Math.random();
       const palette = PETAL_PALETTES[Math.floor(Math.random() * PETAL_PALETTES.length)];
+      // Half the petals drift inward from the left-side cherry blossom branches
+      const fromLeftBranch = Math.random() < 0.55;
       return {
-        x: Math.random() * width,
-        y: Math.random() * height,
+        x: fromLeftBranch ? Math.random() * (width * 0.36) : Math.random() * width,
+        y: initial ? Math.random() * height : -20 - Math.random() * 120,
         z,
-        size: 7 + z * z * 16,
-        speedY: 16 + z * 34 + Math.random() * 8,
-        swayAmp: 12 + Math.random() * 22,
+        size: 6 + z * z * 13,
+        speedY: 16 + z * 30 + Math.random() * 8,
+        breezeX: fromLeftBranch ? 12 + z * 18 : 4 + Math.random() * 10,
+        swayAmp: 10 + Math.random() * 18,
         swayFreq: 0.5 + Math.random() * 0.9,
         phase: Math.random() * Math.PI * 2,
         rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.7,
+        rotSpeed: (Math.random() - 0.5) * 0.8,
         flip: Math.random() * Math.PI * 2,
-        flipSpeed: 1.0 + Math.random() * 1.8,
+        flipSpeed: 1.0 + Math.random() * 1.6,
         colorA: palette[0],
         colorB: palette[1],
       };
-    });
+    };
 
+    const petals = Array.from({ length: count }, () => spawnPetal(true));
     let lastTime = performance.now();
 
     const drawPetal = (p) => {
       const scaleX = 0.35 + 0.65 * Math.abs(Math.cos(p.flip));
-      const alpha = (0.45 + p.z * 0.4) * (0.6 + 0.4 * Math.abs(Math.cos(p.flip)));
+      const alpha = (0.42 + p.z * 0.42) * (0.6 + 0.4 * Math.abs(Math.cos(p.flip)));
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
@@ -75,10 +79,13 @@ export default function FallingPetalsCanvas() {
       grad.addColorStop(1, p.colorA);
       ctx.fillStyle = grad;
 
+      // Cherry blossom petal with subtle tip notch
       ctx.beginPath();
-      ctx.moveTo(0, -s * 0.45);
-      ctx.bezierCurveTo(s * 0.45, -s * 0.25, s * 0.35, s * 0.35, 0, s * 0.5);
-      ctx.bezierCurveTo(-s * 0.35, s * 0.35, -s * 0.45, -s * 0.25, 0, -s * 0.45);
+      ctx.moveTo(0, -s * 0.36);
+      ctx.lineTo(s * 0.14, -s * 0.46);
+      ctx.bezierCurveTo(s * 0.48, -s * 0.2, s * 0.36, s * 0.36, 0, s * 0.5);
+      ctx.bezierCurveTo(-s * 0.36, s * 0.36, -s * 0.48, -s * 0.2, -s * 0.14, -s * 0.46);
+      ctx.closePath();
       ctx.fill();
       ctx.restore();
     };
@@ -89,21 +96,19 @@ export default function FallingPetalsCanvas() {
 
       ctx.clearRect(0, 0, width, height);
 
-      for (const p of petals) {
+      for (let i = 0; i < petals.length; i++) {
+        const p = petals[i];
         p.phase += p.swayFreq * dt;
         p.y += p.speedY * dt;
-        p.x += Math.sin(p.phase) * p.swayAmp * dt;
+        p.x += (p.breezeX + Math.sin(p.phase) * p.swayAmp) * dt;
         p.rot += p.rotSpeed * dt;
         p.flip += p.flipSpeed * dt;
 
-        if (p.y > height + 30) {
-          p.y = -30 - Math.random() * 80;
-          p.x = Math.random() * width;
+        if (p.y > height + 30 || p.x > width + 40) {
+          petals[i] = spawnPetal(false);
+        } else {
+          drawPetal(p);
         }
-        if (p.x > width + 30) p.x = -30;
-        if (p.x < -30) p.x = width + 30;
-
-        drawPetal(p);
       }
 
       animId = requestAnimationFrame(tick);

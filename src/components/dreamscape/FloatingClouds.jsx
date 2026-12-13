@@ -6,7 +6,7 @@ export default function FloatingClouds() {
       {/* Back layer cloud - slow */}
       <svg
         viewBox="0 0 1200 320"
-        className="absolute top-12 -left-16 w-[115%] opacity-55 animate-cloud-slow"
+        className="absolute top-12 -left-16 w-[115%] opacity-50 animate-cloud-slow"
         fill="none"
       >
         <path
@@ -15,8 +15,8 @@ export default function FloatingClouds() {
         />
         <defs>
           <linearGradient id="cloudGrad1" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.85" />
-            <stop offset="100%" stopColor="#EEE8F8" stopOpacity="0.2" />
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.7" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
         </defs>
       </svg>
@@ -24,7 +24,7 @@ export default function FloatingClouds() {
       {/* Mid layer cloud - reverse drift */}
       <svg
         viewBox="0 0 1200 300"
-        className="absolute bottom-24 -right-12 w-[112%] opacity-65 animate-cloud-reverse"
+        className="absolute bottom-24 -right-12 w-[112%] opacity-50 animate-cloud-reverse"
         fill="none"
       >
         <path
@@ -33,19 +33,11 @@ export default function FloatingClouds() {
         />
         <defs>
           <linearGradient id="cloudGrad2" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#F6DDE7" stopOpacity="0.7" />
-            <stop offset="100%" stopColor="#DCD3F0" stopOpacity="0.25" />
+            <stop offset="0%" stopColor="#F5D9E9" stopOpacity="0.5" />
+            <stop offset="100%" stopColor="#F5D9E9" stopOpacity="0" />
           </linearGradient>
         </defs>
       </svg>
-
-      {/* Soft foreground mist */}
-      <div
-        className="absolute inset-x-0 bottom-0 h-32"
-        style={{
-          background: 'linear-gradient(180deg, transparent 0%, rgba(248, 250, 253, 0.85) 100%)',
-        }}
-      />
     </div>
   );
 }

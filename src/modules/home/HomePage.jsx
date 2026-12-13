@@ -10,7 +10,7 @@ export default function HomePage({ onNavigate, onOpenCrisis }) {
       <DreamscapeHero onNavigate={onNavigate} onOpenCrisis={onOpenCrisis} />
 
       {/* 2. Calm Editorial Selection of Wellbeing Resources */}
-      <DreamscapeSection className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <DreamscapeSection className="relative z-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="max-w-xl space-y-2">
           <h2 className="text-2xl sm:text-3xl font-display font-semibold text-slate-deep">
             Gentle tools for your day
@@ -102,7 +102,7 @@ export default function HomePage({ onNavigate, onOpenCrisis }) {
       </DreamscapeSection>
 
       {/* 3. Subtle Introduction to MANASU EARLY SUPPORT */}
-      <DreamscapeSection className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <DreamscapeSection className="relative z-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="p-8 sm:p-10 rounded-2xl bg-lavender-mist/70 border border-lavender-lilac/70 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <div className="inline-flex items-center space-x-2 text-xs font-semibold text-lavender-periwinkle">
