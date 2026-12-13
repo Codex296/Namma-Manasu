@@ -16,9 +16,11 @@ import {
   Flame, 
   Coffee,
   Check,
-  ChevronRight
+  ChevronRight,
+  Music
 } from 'lucide-react';
 import { audioEngine } from '../../utils/audioEngine';
+import SpotifyCalmPlayer from '../../components/dreamscape/SpotifyCalmPlayer';
 
 export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
   const [activeTool, setActiveTool] = useState('breathing'); // 'breathing' | 'grounding' | 'defuser' | 'pomodoro' | 'soundscapes'
@@ -253,6 +255,7 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
           { id: 'grounding', label: '5-4-3-2-1 Sensory Grounding', icon: Eye },
           { id: 'defuser', label: 'Thought Release Chamber', icon: Feather },
           { id: 'pomodoro', label: 'Mindful Study Timer', icon: Clock },
+          { id: 'music', label: 'Calming Music (Spotify)', icon: Music },
         ].map((t) => {
           const Icon = t.icon;
           const isActive = activeTool === t.id;
@@ -550,6 +553,9 @@ export default function WellbeingToolsPage({ onNavigate, onOpenCrisis }) {
           </div>
         </section>
       )}
+
+      {/* --- TOOL 5: Calming Spotify Music --- */}
+      {activeTool === 'music' && <SpotifyCalmPlayer />}
 
     </div>
   );
