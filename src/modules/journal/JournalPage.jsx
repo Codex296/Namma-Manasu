@@ -1,517 +1,399 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  BookHeart, 
-  Smile, 
-  Eye, 
-  EyeOff, 
-  Trash2, 
-  Download, 
-  Lock, 
-  Sparkles, 
-  Calendar, 
-  Heart, 
-  HelpCircle,
-  CheckCircle2,
-  AlertCircle
+import {
+  BookHeart,
+  Eye,
+  EyeOff,
+  Trash2,
+  Download,
+  Lock,
+  Search,
+  Edit3,
+  Check,
+  AlertCircle,
 } from 'lucide-react';
-import { 
-  MOOD_LEVELS, 
-  EMOTIONAL_TAGS, 
-  PHYSICAL_SENSATIONS, 
-  GUIDED_JOURNAL_PROMPTS 
-} from '../../constants/promptsData';
+import { useAuth } from '../../context/AuthContext';
+import { apiClient } from '../../services/api';
+import { MOOD_LEVELS } from '../../constants/promptsData';
 
-export default function JournalPage({ onNavigate, onOpenCrisis }) {
+export default function JournalPage({ onNavigate, onOpenCrisis, initialTab = 'journal' }) {
+  const { user } = useAuth();
+  const [activeTab, setActiveTab] = useState(initialTab); // 'journal' | 'checkin'
+
+  // --- Account-Isolated Private Journal State ---
+  const [title, setTitle] = useState('');
+  const [content, setContent] = useState('');
+  const [editingId, setEditingId] = useState(null);
+  const [entries, setEntries] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isPrivacyBlur, setIsPrivacyBlur] = useState(false);
+  const [journalStatus, setJournalStatus] = useState('');
+  const [loadingEntries, setLoadingEntries] = useState(false);
+
+  // --- Voluntary Check-In State ---
   const [selectedMood, setSelectedMood] = useState(3);
-  const [selectedTags, setSelectedTags] = useState([]);
-  const [selectedSensations, setSelectedSensations] = useState([]);
-  const [energyLevel, setEnergyLevel] = useState(5);
-  const [checkinNotes, setCheckinNotes] = useState('');
-  
-  // Guided prompt state
-  const [activePrompt, setActivePrompt] = useState(GUIDED_JOURNAL_PROMPTS[0]);
-  const [promptResponse, setPromptResponse] = useState('');
+  const [checkinSaved, setCheckinSaved] = useState('');
 
-  // Freeform Journal state
-  const [journalText, setJournalText] = useState('');
-  const [isPrivacyShieldActive, setIsPrivacyShieldActive] = useState(false);
-  const [saveStatus, setSaveStatus] = useState('');
+  const loadAccountEntries = async () => {
+    if (!user) {
+      setEntries([]);
+      return;
+    }
+    setLoadingEntries(true);
+    const res = await apiClient.listJournal();
+    if (res.ok && res.data?.entries) {
+      setEntries(res.data.entries);
+    }
+    setLoadingEntries(false);
+  };
 
-  // History state
-  const [history, setHistory] = useState([]);
-
-  // Load history from localStorage
   useEffect(() => {
-    try {
-      const savedHistory = localStorage.getItem('namma_manasu_journal_history');
-      if (savedHistory) {
-        setHistory(JSON.parse(savedHistory));
+    loadAccountEntries();
+  }, [user]);
+
+  const handleSaveEntry = async (e) => {
+    e.preventDefault();
+    if (!user || !content.trim()) return;
+    setJournalStatus('Saving...');
+    if (editingId) {
+      const res = await apiClient.updateJournal(editingId, { title: title.trim() || null, content: content.trim() });
+      if (res.ok) {
+        setJournalStatus('Entry updated privately.');
+        setEditingId(null);
+        setTitle('');
+        setContent('');
+        loadAccountEntries();
+      } else {
+        setJournalStatus(res.error);
       }
-      const draftJournal = localStorage.getItem('namma_manasu_current_draft');
-      if (draftJournal) {
-        setJournalText(draftJournal);
+    } else {
+      const res = await apiClient.createJournal({ title: title.trim() || null, content: content.trim() });
+      if (res.ok) {
+        setJournalStatus('Saved privately to your account.');
+        setTitle('');
+        setContent('');
+        loadAccountEntries();
+      } else {
+        setJournalStatus(res.error);
       }
-    } catch {}
-  }, []);
-
-  const toggleTag = (tag) => {
-    setSelectedTags((prev) => 
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
-    );
+    }
+    setTimeout(() => setJournalStatus(''), 3000);
   };
 
-  const toggleSensation = (sensation) => {
-    setSelectedSensations((prev) => 
-      prev.includes(sensation) ? prev.filter((s) => s !== sensation) : [...prev, sensation]
-    );
+  const handleEditEntry = (entry) => {
+    setEditingId(entry.entry_id);
+    setTitle(entry.title || '');
+    setContent(entry.content);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleSaveCheckin = () => {
-    const newEntry = {
-      id: Date.now().toString(),
-      date: new Date().toISOString(),
-      displayDate: new Date().toLocaleDateString('en-US', { 
-        weekday: 'short', 
-        month: 'short', 
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      }),
-      mood: selectedMood,
-      moodObj: MOOD_LEVELS.find((m) => m.score === selectedMood),
-      tags: selectedTags,
-      sensations: selectedSensations,
-      energy: energyLevel,
-      notes: checkinNotes,
-      promptTitle: activePrompt?.title,
-      promptResponse: promptResponse,
-      freeformSnippet: journalText.slice(0, 100),
-    };
-
-    const updated = [newEntry, ...history];
-    setHistory(updated);
-    try {
-      localStorage.setItem('namma_manasu_journal_history', JSON.stringify(updated));
-      setSaveStatus('Check-in recorded privately.');
-      setTimeout(() => setSaveStatus(''), 3000);
-      setCheckinNotes('');
-      setPromptResponse('');
-    } catch {}
-  };
-
-  const handleJournalChange = (text) => {
-    setJournalText(text);
-    try {
-      localStorage.setItem('namma_manasu_current_draft', text);
-    } catch {}
-  };
-
-  const handleExportData = () => {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
-      exportedAt: new Date().toISOString(),
-      journalDraft: journalText,
-      history: history
-    }, null, 2));
-    const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute("href", dataStr);
-    downloadAnchor.setAttribute("download", `namma_manasu_journal_${new Date().toISOString().slice(0,10)}.json`);
-    document.body.appendChild(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
-  };
-
-  const handleClearAllData = () => {
-    if (window.confirm("Are you sure you want to delete all local check-in entries and journal drafts from this device? This cannot be undone.")) {
-      localStorage.removeItem('namma_manasu_journal_history');
-      localStorage.removeItem('namma_manasu_current_draft');
-      setHistory([]);
-      setJournalText('');
-      setSaveStatus('All local data cleared.');
-      setTimeout(() => setSaveStatus(''), 3000);
+  const handleDeleteEntry = async (entryId) => {
+    const res = await apiClient.deleteJournal(entryId);
+    if (res.ok) {
+      setEntries((prev) => prev.filter((e) => e.entry_id !== entryId));
+      if (editingId === entryId) {
+        setEditingId(null);
+        setTitle('');
+        setContent('');
+      }
     }
   };
 
+  const handleExportEntries = async () => {
+    if (!user) return;
+    const res = await apiClient.exportJournal();
+    if (!res.ok) return;
+    const dataStr =
+      'data:text/json;charset=utf-8,' +
+      encodeURIComponent(JSON.stringify(res.data, null, 2));
+    const a = document.createElement('a');
+    a.setAttribute('href', dataStr);
+    a.setAttribute('download', `namma_manasu_journal_${new Date().toISOString().slice(0, 10)}.json`);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+
+  const filteredEntries = entries.filter(
+    (e) =>
+      (e.title || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      e.content.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
-    <div className="py-8 sm:py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12 animate-fadeIn">
-      
-      {/* Header with Privacy Guarantee */}
-      <section className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-2">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-lavender-mist text-lavender-deep text-xs font-semibold">
-              <BookHeart className="w-4 h-4" />
-              <span>Emotional Check-In & Private Journal</span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-display font-bold text-slate-deep">
-              A private space to breathe and untangle your mind.
-            </h1>
-            <p className="text-sm sm:text-base text-slate-soft max-w-3xl">
-              No judgment. No scoreboards. Everything you write stays strictly in your browser's private local storage. 
-              Nothing is ever sent to a server.
-            </p>
-          </div>
+    <div className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto space-y-10">
+      {/* Header */}
+      <header className="space-y-3">
+        <p className="text-xs font-semibold uppercase tracking-widest text-lavender-periwinkle">
+          My Space · Private & Unjudged
+        </p>
+        <h1 className="text-3xl sm:text-4xl font-display font-semibold text-slate-deep">
+          Take a breath. Write at your own pace.
+        </h1>
+        <p className="text-sm text-slate-soft max-w-2xl leading-relaxed">
+          Your journal is strictly private to your account. Entries are never shared with other students, Buddy profiles, administrators, or machine-learning models.
+        </p>
+      </header>
 
-          {/* Privacy Badge */}
-          <div className="flex items-center space-x-2 px-4 py-2.5 rounded-2xl bg-white border border-lavender-lilac/70 text-xs text-slate-soft shadow-calm-sm shrink-0">
-            <Lock className="w-4 h-4 text-slate-deep" />
-            <div>
-              <p className="font-bold text-slate-deep">100% Client-Side Privacy</p>
-              <p className="text-[10px] text-slate-muted">Zero external transmission</p>
-            </div>
-          </div>
-        </div>
+      {/* Mode Switcher */}
+      <div className="flex gap-2 border-b border-lavender-lilac/50 pb-3">
+        <button
+          onClick={() => setActiveTab('journal')}
+          className={`px-4 py-2 rounded-full text-xs font-semibold transition-calm ${
+            activeTab === 'journal'
+              ? 'bg-slate-deep text-pure'
+              : 'bg-pure/80 text-slate-soft border border-lavender-lilac/60 hover:bg-lavender-mist'
+          }`}
+        >
+          Write Privately (Journal)
+        </button>
+        <button
+          onClick={() => setActiveTab('checkin')}
+          className={`px-4 py-2 rounded-full text-xs font-semibold transition-calm ${
+            activeTab === 'checkin'
+              ? 'bg-slate-deep text-pure'
+              : 'bg-pure/80 text-slate-soft border border-lavender-lilac/60 hover:bg-lavender-mist'
+          }`}
+        >
+          Emotional Check-In
+        </button>
+      </div>
 
-        {/* Crisis Recommendation Alert if user selects Deeply Overwhelmed */}
-        {selectedMood === 1 && (
-          <div className="p-4 rounded-2xl bg-lavender-mist/60 border border-lavender-lilac flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-fadeIn">
-            <div className="flex items-center space-x-3 text-slate-deep">
-              <AlertCircle className="w-5 h-5 text-lavender-deep shrink-0" />
-              <p className="text-xs sm:text-sm">
-                <strong>We hear how much pain you are carrying right now.</strong> Please remember you don't have to face this alone.
+      {activeTab === 'journal' && (
+        <div className="space-y-8">
+          {!user ? (
+            <div className="p-8 rounded-3xl bg-pure/90 border border-lavender-lilac/70 text-center space-y-4">
+              <Lock className="w-8 h-8 text-lavender-periwinkle mx-auto" />
+              <h2 className="font-display font-semibold text-xl text-slate-deep">
+                Sign in for Account-Isolated Private Journaling
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-soft max-w-md mx-auto leading-relaxed">
+                To keep your entries isolated to your own account across sessions—and never rely on unencrypted browser storage—please sign in or create a simple account.
               </p>
-            </div>
-            <button
-              onClick={onOpenCrisis}
-              className="px-4 py-2 rounded-xl bg-slate-deep hover:bg-slate-soft text-pure text-xs font-bold shrink-0 transition"
-            >
-              Connect to 24/7 Lifeline (Free)
-            </button>
-          </div>
-        )}
-      </section>
-
-      {/* Section 1: Multi-Dimensional Emotional Check-in */}
-      <section className="bg-white rounded-3xl p-6 sm:p-10 border border-lavender-lilac/70 shadow-calm-sm space-y-8">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-display font-bold text-slate-deep">
-            Step 1: How does your mind feel right now?
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-soft mt-1">
-            Tap a mood that matches your current state. Be as honest as you need to be.
-          </p>
-        </div>
-
-        {/* 5-Level Mood Buttons */}
-        <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
-          {MOOD_LEVELS.map((level) => {
-            const isSelected = selectedMood === level.score;
-            return (
               <button
-                key={level.score}
-                onClick={() => setSelectedMood(level.score)}
-                className={`p-4 rounded-2xl border-2 text-center transition-warm flex flex-col items-center justify-between gap-2 ${
-                  isSelected
-                    ? 'border-slate-deep bg-lavender-mist/70 shadow-calm-sm scale-[1.02]'
-                    : 'border-lavender-lilac/70/80 hover:border-lavender-lilac hover:bg-pure'
-                }`}
+                onClick={() => onNavigate('auth')}
+                className="px-6 py-2.5 rounded-full bg-slate-deep text-pure text-xs font-semibold"
               >
-                <span className="text-3xl">{level.emoji}</span>
-                <div>
-                  <span className="block font-bold text-xs sm:text-sm text-slate-deep">
-                    {level.label}
+                Sign In / Create Account
+              </button>
+            </div>
+          ) : (
+            <>
+              {/* Distraction-Free Writing Area */}
+              <form
+                onSubmit={handleSaveEntry}
+                className="p-6 sm:p-8 rounded-3xl bg-pure/95 border border-lavender-lilac/70 shadow-calm-sm space-y-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs text-slate-muted">
+                    {new Date().toLocaleDateString('en-US', {
+                      weekday: 'long',
+                      month: 'long',
+                      day: 'numeric',
+                    })}
                   </span>
-                  <span className="text-[10px] text-slate-soft line-clamp-2 mt-0.5">
-                    {level.description}
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsPrivacyBlur(!isPrivacyBlur)}
+                    className="px-3 py-1 rounded-full bg-cloud border border-lavender-lilac text-xs font-semibold text-slate-deep flex items-center space-x-1.5"
+                  >
+                    {isPrivacyBlur ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    <span>{isPrivacyBlur ? 'Unblur Text' : 'Privacy Blur'}</span>
+                  </button>
                 </div>
-              </button>
-            );
-          })}
-        </div>
 
-        {/* Emotional Stressors Tags */}
-        <div className="space-y-3 pt-2">
-          <label className="block text-xs sm:text-sm font-bold text-slate-deep">
-            What are the primary emotions or pressures present? (Select all that fit)
-          </label>
-          <div className="flex flex-wrap gap-2">
-            {EMOTIONAL_TAGS.map((tag) => {
-              const isSelected = selectedTags.includes(tag);
-              return (
-                <button
-                  key={tag}
-                  onClick={() => toggleTag(tag)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-warm ${
-                    isSelected
-                      ? 'bg-slate-deep text-pure shadow-calm-sm'
-                      : 'bg-lavender-mist/70 text-slate-deep hover:bg-lavender-lilac/80 border border-lavender-lilac/70'
+                <input
+                  type="text"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Optional title..."
+                  className={`w-full p-2.5 rounded-xl border border-lavender-lilac/60 text-sm bg-cloud focus:outline-none ${
+                    isPrivacyBlur ? 'blur-sm select-none' : ''
                   }`}
-                >
-                  {tag}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+                />
 
-        {/* Physical Sensations in the Body */}
-        <div className="space-y-3 pt-2">
-          <label className="block text-xs sm:text-sm font-bold text-slate-deep">
-            Where is this sitting in your body?
-          </label>
-          <div className="flex flex-wrap gap-2">
-            {PHYSICAL_SENSATIONS.map((sensation) => {
-              const isSelected = selectedSensations.includes(sensation);
-              return (
-                <button
-                  key={sensation}
-                  onClick={() => toggleSensation(sensation)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-warm ${
-                    isSelected
-                      ? 'text-slate-deep bg-sky-pale text-white shadow-calm-sm'
-                      : 'bg-lavender-mist/60 text-slate-deep hover:bg-sky-pale border border-sky-muted/60/60'
+                <textarea
+                  rows={9}
+                  required
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                  placeholder="Write whatever is on your mind. Nobody else can read this..."
+                  className={`w-full p-4 rounded-2xl border border-lavender-lilac/60 text-sm bg-cloud leading-relaxed focus:outline-none ${
+                    isPrivacyBlur ? 'blur-sm select-none' : ''
                   }`}
-                >
-                  {sensation}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+                />
 
-        {/* Energy Level Slider */}
-        <div className="space-y-2 pt-2 max-w-md">
-          <div className="flex justify-between items-center text-xs font-bold text-slate-deep">
-            <span>Current Energy Level:</span>
-            <span className="text-lavender-deep text-sm font-mono">{energyLevel} / 10</span>
-          </div>
-          <input
-            type="range"
-            min="1"
-            max="10"
-            value={energyLevel}
-            onChange={(e) => setEnergyLevel(parseInt(e.target.value))}
-            className="w-full accent-lavender-periwinkle cursor-pointer"
-          />
-          <div className="flex justify-between text-[10px] text-slate-muted">
-            <span>Depleted (1)</span>
-            <span>Neutral (5)</span>
-            <span>Energized (10)</span>
-          </div>
-        </div>
-
-        {/* Quick check-in note */}
-        <div className="space-y-2 pt-2">
-          <label className="block text-xs sm:text-sm font-bold text-slate-deep">
-            One short line to capture this moment (Optional)
-          </label>
-          <input
-            type="text"
-            value={checkinNotes}
-            onChange={(e) => setCheckinNotes(e.target.value)}
-            placeholder="e.g. Trying to finish assignment 3 while fighting a headache..."
-            className="w-full p-3 rounded-xl border border-lavender-lilac/70 text-sm focus:ring-2 focus:ring-terracotta-300 focus:outline-none"
-          />
-        </div>
-
-        <div className="flex items-center justify-between pt-4 border-t border-lavender-lilac/40">
-          <span className="text-xs text-slate-deep font-medium">
-            {saveStatus}
-          </span>
-          <button
-            onClick={handleSaveCheckin}
-            className="px-6 py-3 rounded-2xl bg-slate-deep hover:bg-slate-soft text-pure font-bold text-sm shadow-calm-sm transition"
-          >
-            Save Check-In Entry
-          </button>
-        </div>
-      </section>
-
-      {/* Section 2: Student Guided Prompts & Freeform Journal */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        
-        {/* Left: Guided Prompts */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-lavender-lilac/70 shadow-calm-sm space-y-6">
-          <div className="space-y-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-lavender-deep">
-              Gentle Prompts
-            </span>
-            <h3 className="text-xl font-display font-bold text-slate-deep">
-              Guided Student Reflections
-            </h3>
-            <p className="text-xs text-slate-soft">
-              Select a prompt that speaks to where you feel stuck today.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {GUIDED_JOURNAL_PROMPTS.map((prompt) => (
-              <button
-                key={prompt.id}
-                onClick={() => setActivePrompt(prompt)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-medium transition ${
-                  activePrompt?.id === prompt.id
-                    ? 'bg-lavender-muted text-slate-deep font-bold'
-                    : 'bg-lavender-mist/60 hover:bg-lavender-lilac/80 text-slate-deep'
-                }`}
-              >
-                {prompt.title}
-              </button>
-            ))}
-          </div>
-
-          {activePrompt && (
-            <div className="p-4 rounded-2xl bg-pure border border-lavender-lilac/60 space-y-3">
-              <p className="text-xs font-bold text-lavender-deep uppercase tracking-wider">
-                {activePrompt.category}
-              </p>
-              <p className="text-sm font-medium text-slate-deep leading-relaxed italic">
-                "{activePrompt.prompt}"
-              </p>
-              <textarea
-                value={promptResponse}
-                onChange={(e) => setPromptResponse(e.target.value)}
-                placeholder="Write your reflection here..."
-                rows={5}
-                className="w-full p-3 rounded-xl border border-lavender-lilac/70 text-sm bg-white focus:ring-2 focus:ring-terracotta-300 focus:outline-none"
-              />
-              <button
-                onClick={handleSaveCheckin}
-                className="px-4 py-2 rounded-xl bg-slate-deep hover:bg-slate-deep text-pure text-xs font-bold transition"
-              >
-                Save Reflection to History
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Right: Freeform Journal with Shoulder-Shield Privacy Blur */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-lavender-lilac/70 shadow-calm-sm space-y-6 flex flex-col justify-between">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-deep">
-                  Freeform Thought Sanctuary
-                </span>
-                <h3 className="text-xl font-display font-bold text-slate-deep">
-                  Uncensored Thought Vent
-                </h3>
-              </div>
-
-              {/* Privacy Shield Toggle */}
-              <button
-                onClick={() => setIsPrivacyShieldActive(!isPrivacyShieldActive)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition ${
-                  isPrivacyShieldActive
-                    ? 'bg-slate-deep text-pure shadow-calm-sm'
-                    : 'bg-lavender-mist text-slate-deep hover:bg-lavender-lilac'
-                }`}
-                title="Blurs your text on screen to protect from shoulder surfing"
-              >
-                {isPrivacyShieldActive ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                <span>{isPrivacyShieldActive ? 'Shield Active' : 'Privacy Blur'}</span>
-              </button>
-            </div>
-
-            <p className="text-xs text-slate-soft">
-              Type anything without filtering. Auto-saves locally as you type. Toggle Privacy Blur if in a campus library or shared hostel room.
-            </p>
-
-            <div className="relative">
-              <textarea
-                value={journalText}
-                onChange={(e) => handleJournalChange(e.target.value)}
-                placeholder="Pour your thoughts out here. What is hurting? What are you afraid of? Nobody else is watching..."
-                rows={10}
-                className={`w-full p-4 rounded-2xl border border-lavender-lilac/70 text-sm bg-pure/50 leading-relaxed focus:ring-2 focus:ring-terracotta-300 focus:outline-none transition-all ${
-                  isPrivacyShieldActive ? 'filter blur-sm select-none' : ''
-                }`}
-              />
-            </div>
-
-            <div className="flex justify-between items-center text-[11px] text-slate-muted">
-              <span>{journalText.split(/\s+/).filter(Boolean).length} words</span>
-              <span>Saved locally to your device</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Section 3: Check-in History & Privacy Controls */}
-      <section className="bg-white rounded-3xl p-6 sm:p-10 border border-lavender-lilac/70 shadow-calm-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-lavender-lilac/70 pb-4">
-          <div>
-            <h3 className="text-xl font-display font-bold text-slate-deep">
-              Your Past Check-In History
-            </h3>
-            <p className="text-xs text-slate-soft">
-              Stored locally on this device. Review past patterns with gentle self-compassion.
-            </p>
-          </div>
-
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={handleExportData}
-              className="px-3.5 py-2 rounded-xl border border-lavender-lilac hover:bg-cloud text-xs font-bold text-slate-deep flex items-center space-x-1.5 transition"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Export (JSON)</span>
-            </button>
-            <button
-              onClick={handleClearAllData}
-              className="px-3.5 py-2 rounded-xl border border-sky-muted hover:bg-sky-pale/50 text-xs font-bold text-slate-deep flex items-center space-x-1.5 transition"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>Wipe Data</span>
-            </button>
-          </div>
-        </div>
-
-        {history.length === 0 ? (
-          <div className="py-12 text-center space-y-2">
-            <BookHeart className="w-10 h-10 text-peach-300 mx-auto" />
-            <p className="text-sm font-semibold text-slate-deep">No check-in entries yet.</p>
-            <p className="text-xs text-slate-muted max-w-sm mx-auto">
-              Your completed check-ins will appear here in chronological order. They never leave this browser.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {history.map((entry) => (
-              <div
-                key={entry.id}
-                className="p-5 rounded-2xl bg-pure border border-lavender-lilac/70/80 space-y-3"
-              >
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <span className="text-xs text-lavender-periwinkle font-semibold">
+                    {journalStatus}
+                  </span>
                   <div className="flex items-center space-x-2">
-                    <span className="text-2xl">{entry.moodObj?.emoji || '⛅'}</span>
-                    <span className="font-bold text-xs text-slate-deep">
-                      {entry.moodObj?.label || 'Mood'}
-                    </span>
+                    {editingId && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingId(null);
+                          setTitle('');
+                          setContent('');
+                        }}
+                        className="px-4 py-2 rounded-full border border-lavender-lilac text-xs font-semibold text-slate-soft"
+                      >
+                        Cancel Edit
+                      </button>
+                    )}
+                    <button
+                      type="submit"
+                      className="px-6 py-2.5 rounded-full bg-slate-deep hover:bg-slate-soft text-pure text-xs font-semibold flex items-center space-x-1.5 transition-calm"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      <span>{editingId ? 'Update Entry' : 'Save Privately'}</span>
+                    </button>
                   </div>
-                  <span className="text-[10px] text-slate-muted">
-                    {entry.displayDate}
-                  </span>
+                </div>
+              </form>
+
+              {/* Previous Entries */}
+              <div className="space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <h2 className="font-display font-semibold text-xl text-slate-deep">
+                    Your Past Entries ({entries.length})
+                  </h2>
+                  <div className="flex items-center space-x-2">
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-slate-muted absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search entries..."
+                        className="pl-8 pr-3 py-1.5 rounded-full border border-lavender-lilac text-xs bg-pure focus:outline-none"
+                      />
+                    </div>
+                    {entries.length > 0 && (
+                      <button
+                        onClick={handleExportEntries}
+                        className="px-3 py-1.5 rounded-full border border-lavender-lilac bg-pure text-xs font-semibold text-slate-deep flex items-center space-x-1 hover:bg-cloud"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Export</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
 
-                {entry.tags?.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
-                    {entry.tags.map((t, i) => (
-                      <span key={i} className="text-[9px] px-2 py-0.5 rounded-md bg-lavender-lilac text-slate-deep font-medium">
-                        {t}
-                      </span>
+                {loadingEntries ? (
+                  <p className="text-xs text-slate-muted">Loading your private entries...</p>
+                ) : filteredEntries.length === 0 ? (
+                  <div className="p-8 rounded-2xl bg-pure/80 border border-lavender-lilac/60 text-center space-y-2">
+                    <BookHeart className="w-7 h-7 text-lavender-periwinkle mx-auto" />
+                    <p className="text-xs text-slate-soft">
+                      {entries.length === 0
+                        ? 'Your private journal is empty. Whenever you are ready, your thoughts are safe here.'
+                        : 'No entries match your search.'}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {filteredEntries.map((entry) => (
+                      <div
+                        key={entry.entry_id}
+                        className="p-5 rounded-2xl bg-pure/90 border border-lavender-lilac/60 space-y-2"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            {entry.title && (
+                              <h3 className="font-semibold text-sm text-slate-deep">{entry.title}</h3>
+                            )}
+                            <p className="text-[11px] text-slate-muted">
+                              {new Date(entry.updated_at).toLocaleString()}
+                            </p>
+                          </div>
+                          <div className="flex items-center space-x-1.5">
+                            <button
+                              onClick={() => handleEditEntry(entry)}
+                              className="p-1.5 rounded-lg hover:bg-cloud text-slate-soft"
+                              title="Edit entry"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteEntry(entry.entry_id)}
+                              className="p-1.5 rounded-lg hover:bg-pastel-pink/50 text-slate-soft"
+                              title="Delete entry"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                        <p className="text-xs sm:text-sm text-slate-soft whitespace-pre-line leading-relaxed">
+                          {entry.content}
+                        </p>
+                      </div>
                     ))}
                   </div>
                 )}
-
-                {entry.notes && (
-                  <p className="text-xs text-slate-deep italic border-l-2 border-lavender-periwinkle pl-2">
-                    "{entry.notes}"
-                  </p>
-                )}
-
-                {entry.promptTitle && (
-                  <div className="text-[11px] text-slate-soft bg-white p-2 rounded-lg border border-lavender-lilac/40">
-                    <span className="font-semibold text-lavender-deep block">{entry.promptTitle}:</span>
-                    <span className="line-clamp-2">{entry.promptResponse}</span>
-                  </div>
-                )}
               </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'checkin' && (
+        <section className="p-6 sm:p-8 rounded-3xl bg-pure/95 border border-lavender-lilac/70 shadow-calm-sm space-y-6">
+          <div className="space-y-1">
+            <h2 className="font-display font-semibold text-xl text-slate-deep">
+              How are you feeling today?
+            </h2>
+            <p className="text-xs text-slate-soft">
+              A gentle check-in just for you. You can skip anything you don't want to answer.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
+            {MOOD_LEVELS.map((level) => (
+              <button
+                key={level.score}
+                onClick={() => setSelectedMood(level.score)}
+                className={`p-4 rounded-2xl border text-center transition-calm space-y-1 ${
+                  selectedMood === level.score
+                    ? 'border-slate-deep bg-lavender-mist'
+                    : 'border-lavender-lilac/60 bg-cloud hover:bg-pure'
+                }`}
+              >
+                <span className="text-2xl block">{level.emoji}</span>
+                <span className="text-xs font-semibold text-slate-deep block">{level.label}</span>
+              </button>
             ))}
           </div>
-        )}
-      </section>
 
+          {selectedMood === 1 && (
+            <div className="p-4 rounded-2xl bg-pastel-pink/50 border border-lavender-lilac flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-deep">
+              <div className="flex items-center space-x-2">
+                <AlertCircle className="w-4 h-4 text-lavender-periwinkle shrink-0" />
+                <span>You don't have to carry this alone. Verified 24/7 support is available right now.</span>
+              </div>
+              <button
+                onClick={onOpenCrisis}
+                className="px-4 py-2 rounded-full bg-slate-deep text-pure font-semibold shrink-0"
+              >
+                Get Help Now
+              </button>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between pt-2">
+            <span className="text-xs text-lavender-periwinkle font-semibold">{checkinSaved}</span>
+            <button
+              onClick={() => {
+                setCheckinSaved('Check-in noted. Take care of yourself today.');
+                setTimeout(() => setCheckinSaved(''), 3000);
+              }}
+              className="px-6 py-2.5 rounded-full bg-slate-deep text-pure text-xs font-semibold"
+            >
+              Save Check-In
+            </button>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

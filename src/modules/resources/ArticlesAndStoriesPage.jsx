@@ -16,8 +16,9 @@ import { ARTICLES_DATA, ARTICLE_TOPICS } from '../../constants/articlesData';
 import { STORIES_DATA } from '../../constants/storiesData';
 
 export default function ArticlesAndStoriesPage({ onNavigate, onOpenCrisis }) {
-  const [activeTab, setActiveTab] = useState('articles'); // 'articles' | 'stories'
+  const [activeTab, setActiveTab] = useState('stories'); // 'stories' | 'articles'
   const [selectedTopic, setSelectedTopic] = useState('All Guides');
+  const [selectedStoryTag, setSelectedStoryTag] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   
   // Modal reading state
@@ -32,11 +33,14 @@ export default function ArticlesAndStoriesPage({ onNavigate, onOpenCrisis }) {
   });
 
   const filteredStories = STORIES_DATA.filter((s) => {
-    return (
+    const matchesTag =
+      selectedStoryTag === 'All' ||
+      s.tags.some((t) => t.toLowerCase().includes(selectedStoryTag.toLowerCase()));
+    const matchesSearch =
       s.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       s.authorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.tags.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase()))
-    );
+      s.tags.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase()));
+    return matchesTag && matchesSearch;
   });
 
   return (
@@ -49,11 +53,10 @@ export default function ArticlesAndStoriesPage({ onNavigate, onOpenCrisis }) {
           <span>Student Voices & Awareness Sanctuary</span>
         </div>
         <h1 className="text-3xl sm:text-4xl font-display font-bold text-slate-deep">
-          Knowledge, Lived Experiences & Compassionate Guides
+          Stories of Hope & Wellbeing Guides
         </h1>
         <p className="text-sm sm:text-base text-slate-soft max-w-3xl leading-relaxed">
-          Written by student counselors and peers who have walked through dark semesters of backlogs, burnout, loneliness, and recovery. 
-          Real insights, no toxic positivity.
+          Thoughtfully reviewed, anonymized composite student accounts and practical guides on navigating burnout, anxiety, loneliness, and seeking support.
         </p>
       </section>
 
@@ -172,8 +175,24 @@ export default function ArticlesAndStoriesPage({ onNavigate, onOpenCrisis }) {
           <div className="p-4 rounded-2xl bg-lavender-mist/60 border border-lavender-lilac/60 flex items-center space-x-3 text-xs text-slate-deep">
             <AlertCircle className="w-5 h-5 text-lavender-deep shrink-0" />
             <p>
-              <strong>Trigger Advisory:</strong> These peer stories reflect genuine experiences with severe anxiety, academic failure, and suicidal thoughts, with an emphasis on recovery and the lifelines that helped them through.
+              <strong>Editorial & Trigger Advisory:</strong> These are anonymized composite editorial accounts (never fabricated testimonials) reflecting common student challenges, reviewed for safety and free of harmful methods.
             </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {['All', 'Academic Pressure', 'Burnout', 'Loneliness', 'Seeking Help', 'Digital Wellbeing'].map((tag) => (
+              <button
+                key={tag}
+                onClick={() => setSelectedStoryTag(tag)}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition ${
+                  selectedStoryTag === tag
+                    ? 'bg-slate-deep text-pure'
+                    : 'bg-pure/80 text-slate-soft border border-lavender-lilac/60 hover:bg-lavender-mist'
+                }`}
+              >
+                {tag}
+              </button>
+            ))}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

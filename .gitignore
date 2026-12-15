@@ -18,7 +18,8 @@ __pycache__/
 *$py.class
 .pytest_cache/
 
-# Private datasets, user research records, and trained model artifacts
+# Private datasets, user research records, databases, and trained model artifacts
+ml-service/data/*.db
 ml-service/data/raw/*.csv
 ml-service/data/raw/*.json
 ml-service/data/processed/*.csv

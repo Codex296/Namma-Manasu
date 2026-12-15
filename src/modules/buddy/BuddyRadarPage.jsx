@@ -68,17 +68,11 @@ export default function BuddyRadarPage({
           setUserCoords([lat, lng]);
           setStatusText('Looking around your campus...');
 
-          if (locationSharing && userProfile?.isDiscoverable) {
+          if (locationSharing && userProfile?.is_discoverable) {
             const locRes = await apiClient.updateBuddyLocation({
-              participant_id: participantId,
-              display_name: userProfile.displayName || 'Student',
-              college_verified: Boolean(userProfile.isVerifiedPreview),
-              is_discoverable: Boolean(userProfile.isDiscoverable),
               location_enabled: true,
               lat,
               lng,
-              interests: userProfile.interests || [],
-              buddy_types: userProfile.buddyTypes || [],
             });
             if (!locRes.ok) {
               setPhase('error');
@@ -89,7 +83,6 @@ export default function BuddyRadarPage({
 
           setStatusText('Searching for nearby buddies...');
           const res = await apiClient.scanNearbyBuddies({
-            participant_id: participantId,
             lat,
             lng,
             radius_meters: overrideRadius,
@@ -136,30 +129,18 @@ export default function BuddyRadarPage({
   const handleToggleLocationSharing = async () => {
     const next = !locationSharing;
     setSharingNotice('');
-    if (next && (!userProfile || !userProfile.isDiscoverable)) {
-      setSharingNotice('Create and opt in to a Buddy Profile first to share your location.');
+    if (next && (!userProfile || !userProfile.is_discoverable)) {
+      setSharingNotice('Enable Buddy discoverability in My Profile & Privacy first to share your location.');
       return;
     }
     setLocationSharing(next);
     if (!next) {
+      await apiClient.updateBuddyLocation({ location_enabled: false });
+    } else if (userCoords && userProfile?.is_discoverable) {
       await apiClient.updateBuddyLocation({
-        participant_id: participantId,
-        display_name: userProfile?.displayName || 'Student',
-        college_verified: Boolean(userProfile?.isVerifiedPreview),
-        is_discoverable: Boolean(userProfile?.isDiscoverable),
-        location_enabled: false,
-      });
-    } else if (userCoords && userProfile?.isDiscoverable) {
-      await apiClient.updateBuddyLocation({
-        participant_id: participantId,
-        display_name: userProfile.displayName || 'Student',
-        college_verified: Boolean(userProfile.isVerifiedPreview),
-        is_discoverable: Boolean(userProfile.isDiscoverable),
         location_enabled: true,
         lat: userCoords[0],
         lng: userCoords[1],
-        interests: userProfile.interests || [],
-        buddy_types: userProfile.buddyTypes || [],
       });
     }
   };

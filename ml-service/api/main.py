@@ -1,29 +1,46 @@
 """
 NAMMA MANASU & MANASU EARLY SUPPORT — FastAPI Backend
-Provides endpoints for consent, voluntary check-ins, follow-ups, and ML status/prediction.
+Provides persistent SQLite-backed endpoints for:
+- Authentication & session management (scrypt password hashing, rate limiting)
+- Account-isolated private journal entries
+- Real MANASU BUDDY profiles, friend requests, connections, 1-to-1 chat, blocks, reports & notifications
+- Privacy-first Buddy Radar geospatial discovery
+- Voluntary wellbeing check-ins & ML status/prediction
 """
 
 import os
+import json
 import math
-from typing import Optional, Dict, Any, List
+import uuid
+import secrets
+from collections import defaultdict
 from datetime import datetime, timezone, timedelta
+from typing import Optional, Dict, Any, List
+
 from fastapi import FastAPI, HTTPException, Header, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 
 from src.predict import load_validated_model, predict_support_need
+from api.db import get_conn, init_db, now_iso
+from api.clerk_auth import get_current_clerk_user
 
 load_dotenv()
 
 API_SECRET_KEY = os.getenv("API_SECRET_KEY", "dev-only-secret-key")
 ML_MODEL_DIR = os.getenv("ML_MODEL_DIR", "./models")
 ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
+ALLOWED_COLLEGE_DOMAINS = [
+    d.strip().lower()
+    for d in os.getenv("ALLOWED_COLLEGE_DOMAINS", "college.edu,ac.in,edu.in").split(",")
+    if d.strip()
+]
 
 app = FastAPI(
-    title="NAMMA MANASU & MANASU EARLY SUPPORT API",
-    version="1.0.0",
-    description="Privacy-preserving backend for voluntary student wellbeing check-ins and explainable ML research.",
+    title="NAMMA MANASU API",
+    version="2.0.0",
+    description="Privacy-preserving backend for NAMMA MANASU accounts, private journal, MANASU BUDDY, and EARLY SUPPORT.",
 )
 
 app.add_middleware(
@@ -34,15 +51,797 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# In-memory research store for local development (replace with PostgreSQL pool in production)
-CONSENT_STORE: Dict[str, bool] = {}
-CHECKINS_STORE: Dict[str, List[Dict[str, Any]]] = {}
-FOLLOWUP_STORE: List[Dict[str, Any]] = []
+
+@app.on_event("startup")
+def on_startup():
+    init_db()
+
+
+# =============================================================================
+# Security: Clerk Authentication & Institutional Domain Verification
+# =============================================================================
+
+
+def is_college_email_approved(email: Optional[str]) -> bool:
+    if not email or "@" not in email:
+        return False
+    domain = email.strip().lower().split("@")[-1]
+    return any(domain == d or domain.endswith(f".{d}") for d in ALLOWED_COLLEGE_DOMAINS)
 
 
 def verify_api_key(x_api_key: Optional[str] = Header(default=None)):
     if x_api_key != API_SECRET_KEY:
         raise HTTPException(status_code=401, detail="Invalid or missing API key.")
+
+
+# =============================================================================
+# Profile & College Verification Endpoints (Authenticated via Clerk)
+# =============================================================================
+
+class ProfileUpdateRequest(BaseModel):
+    display_name: str = Field(..., min_length=1, max_length=60)
+    college_email: Optional[str] = None
+
+
+@app.get("/auth/me")
+def get_me(current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    return {
+        "user": {
+            "user_id": current_user["user_id"],
+            "display_name": current_user["display_name"],
+            "college_email": current_user["college_email"],
+            "college_verified": current_user["college_verified"],
+        }
+    }
+
+
+@app.patch("/auth/profile")
+def update_account_profile(payload: ProfileUpdateRequest, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    conn = get_conn()
+    try:
+        verified = current_user["college_verified"]
+        email = current_user["college_email"]
+        if payload.college_email is not None:
+            email = payload.college_email.strip()
+            verified = is_college_email_approved(email)
+
+        conn.execute(
+            "UPDATE users SET display_name = ?, college_email = ?, college_verified = ? WHERE user_id = ?",
+            (payload.display_name.strip(), email, 1 if verified else 0, current_user["user_id"]),
+        )
+        conn.commit()
+        return {
+            "user": {
+                "user_id": current_user["user_id"],
+                "display_name": payload.display_name.strip(),
+                "college_email": email,
+                "college_verified": bool(verified),
+            }
+        }
+    finally:
+        conn.close()
+
+
+# =============================================================================
+# Account-Isolated Private Journal Endpoints
+# =============================================================================
+
+class JournalEntryCreate(BaseModel):
+    title: Optional[str] = Field(None, max_length=150)
+    content: str = Field(..., min_length=1, max_length=25000)
+
+
+class JournalEntryUpdate(BaseModel):
+    title: Optional[str] = Field(None, max_length=150)
+    content: str = Field(..., min_length=1, max_length=25000)
+
+
+@app.get("/journal")
+def list_journal_entries(current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    conn = get_conn()
+    try:
+        rows = conn.execute(
+            "SELECT entry_id, title, content, created_at, updated_at FROM journal_entries WHERE user_id = ? ORDER BY updated_at DESC",
+            (current_user["user_id"],),
+        ).fetchall()
+        return {"entries": [dict(r) for r in rows]}
+    finally:
+        conn.close()
+
+
+@app.post("/journal")
+def create_journal_entry(payload: JournalEntryCreate, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    entry_id = str(uuid.uuid4())
+    now = now_iso()
+    conn = get_conn()
+    try:
+        conn.execute(
+            "INSERT INTO journal_entries (entry_id, user_id, title, content, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (entry_id, current_user["user_id"], payload.title, payload.content, now, now),
+        )
+        conn.commit()
+        return {
+            "entry": {
+                "entry_id": entry_id,
+                "title": payload.title,
+                "content": payload.content,
+                "created_at": now,
+                "updated_at": now,
+            }
+        }
+    finally:
+        conn.close()
+
+
+@app.put("/journal/{entry_id}")
+def update_journal_entry(entry_id: str, payload: JournalEntryUpdate, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    now = now_iso()
+    conn = get_conn()
+    try:
+        cur = conn.execute(
+            "UPDATE journal_entries SET title = ?, content = ?, updated_at = ? WHERE entry_id = ? AND user_id = ?",
+            (payload.title, payload.content, now, entry_id, current_user["user_id"]),
+        )
+        conn.commit()
+        if cur.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Journal entry not found.")
+        return {"status": "updated", "updated_at": now}
+    finally:
+        conn.close()
+
+
+@app.delete("/journal/{entry_id}")
+def delete_journal_entry(entry_id: str, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    conn = get_conn()
+    try:
+        cur = conn.execute(
+            "DELETE FROM journal_entries WHERE entry_id = ? AND user_id = ?",
+            (entry_id, current_user["user_id"]),
+        )
+        conn.commit()
+        if cur.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Journal entry not found.")
+        return {"status": "deleted"}
+    finally:
+        conn.close()
+
+
+@app.get("/journal/export")
+def export_journal_entries(current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    conn = get_conn()
+    try:
+        rows = conn.execute(
+            "SELECT entry_id, title, content, created_at, updated_at FROM journal_entries WHERE user_id = ? ORDER BY created_at DESC",
+            (current_user["user_id"],),
+        ).fetchall()
+        return {"exported_at": now_iso(), "entries": [dict(r) for r in rows]}
+    finally:
+        conn.close()
+
+
+# =============================================================================
+# Real MANASU BUDDY Endpoints (Profiles, Discovery, Requests, Chat, Safety)
+# =============================================================================
+
+class BuddyProfileUpdate(BaseModel):
+    display_name: Optional[str] = Field(None, min_length=1, max_length=60)
+    department: Optional[str] = Field(None, max_length=100)
+    year_of_study: Optional[str] = Field(None, max_length=40)
+    avatar_emoji: Optional[str] = Field(None, max_length=16)
+    short_intro: str = Field("", max_length=500)
+    interests: List[str] = []
+    buddy_types: List[str] = []
+    interaction_styles: List[str] = []
+    availability: List[str] = []
+    is_discoverable: bool = False
+
+
+class FriendRequestCreate(BaseModel):
+    receiver_id: str
+    intro_note: Optional[str] = Field(None, max_length=300)
+
+
+class FriendRequestRespond(BaseModel):
+    action: str = Field(..., pattern="^(accept|decline)$")
+
+
+class MessageCreate(BaseModel):
+    body: str = Field(..., min_length=1, max_length=2000)
+
+
+class BlockUserRequest(BaseModel):
+    target_user_id: str
+
+
+class ReportUserRequest(BaseModel):
+    target_user_id: str
+    category: str = Field(..., min_length=2, max_length=80)
+    details: Optional[str] = Field(None, max_length=1000)
+
+
+def create_notification(conn, user_id: str, ntype: str, message: str):
+    conn.execute(
+        "INSERT INTO notifications (notification_id, user_id, type, message, is_read, created_at) VALUES (?, ?, ?, ?, 0, ?)",
+        (str(uuid.uuid4()), user_id, ntype, message, now_iso()),
+    )
+
+
+def is_blocked(conn, user_a: str, user_b: str) -> bool:
+    row = conn.execute(
+        "SELECT 1 FROM buddy_blocks WHERE (blocker_id = ? AND blocked_id = ?) OR (blocker_id = ? AND blocked_id = ?)",
+        (user_a, user_b, user_b, user_a),
+    ).fetchone()
+    return row is not None
+
+
+@app.get("/buddy/profile")
+def get_my_buddy_profile(current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    conn = get_conn()
+    try:
+        row = conn.execute(
+            """
+            SELECT u.user_id, u.display_name, u.college_verified,
+                   p.department, p.year_of_study, p.avatar_emoji, p.short_intro,
+                   p.interests_json, p.buddy_types_json, p.interaction_styles_json, p.availability_json,
+                   p.is_discoverable, p.updated_at
+            FROM users u
+            LEFT JOIN buddy_profiles p ON p.user_id = u.user_id
+            WHERE u.user_id = ?
+            """,
+            (current_user["user_id"],),
+        ).fetchone()
+        return {
+            "profile": {
+                "user_id": row["user_id"],
+                "display_name": row["display_name"],
+                "college_verified": bool(row["college_verified"]),
+                "department": row["department"] or "",
+                "year_of_study": row["year_of_study"] or "",
+                "avatar_emoji": row["avatar_emoji"] or "",
+                "short_intro": row["short_intro"] or "",
+                "interests": json.loads(row["interests_json"] or "[]"),
+                "buddy_types": json.loads(row["buddy_types_json"] or "[]"),
+                "interaction_styles": json.loads(row["interaction_styles_json"] or "[]"),
+                "availability": json.loads(row["availability_json"] or "[]"),
+                "is_discoverable": bool(row["is_discoverable"]),
+            }
+        }
+    finally:
+        conn.close()
+
+
+@app.put("/buddy/profile")
+def update_my_buddy_profile(payload: BuddyProfileUpdate, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    now = now_iso()
+    conn = get_conn()
+    try:
+        if payload.display_name:
+            conn.execute(
+                "UPDATE users SET display_name = ? WHERE user_id = ?",
+                (payload.display_name.strip(), current_user["user_id"]),
+            )
+        conn.execute(
+            """
+            INSERT INTO buddy_profiles (
+                user_id, department, year_of_study, avatar_emoji, short_intro,
+                interests_json, buddy_types_json, interaction_styles_json, availability_json,
+                is_discoverable, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(user_id) DO UPDATE SET
+                department = excluded.department,
+                year_of_study = excluded.year_of_study,
+                avatar_emoji = excluded.avatar_emoji,
+                short_intro = excluded.short_intro,
+                interests_json = excluded.interests_json,
+                buddy_types_json = excluded.buddy_types_json,
+                interaction_styles_json = excluded.interaction_styles_json,
+                availability_json = excluded.availability_json,
+                is_discoverable = excluded.is_discoverable,
+                updated_at = excluded.updated_at
+            """,
+            (
+                current_user["user_id"],
+                payload.department,
+                payload.year_of_study,
+                payload.avatar_emoji,
+                payload.short_intro.strip(),
+                json.dumps(payload.interests),
+                json.dumps(payload.buddy_types),
+                json.dumps(payload.interaction_styles),
+                json.dumps(payload.availability),
+                1 if payload.is_discoverable else 0,
+                now,
+            ),
+        )
+        conn.commit()
+        return {"status": "saved", "updated_at": now}
+    finally:
+        conn.close()
+
+
+@app.get("/buddy/discover")
+def discover_buddies(current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    if not current_user["college_verified"]:
+        raise HTTPException(
+            status_code=403,
+            detail="College email verification is required to discover peers in MANASU BUDDY.",
+        )
+
+    conn = get_conn()
+    try:
+        rows = conn.execute(
+            """
+            SELECT u.user_id, u.display_name,
+                   p.department, p.year_of_study, p.avatar_emoji, p.short_intro,
+                   p.interests_json, p.buddy_types_json, p.interaction_styles_json, p.availability_json
+            FROM users u
+            JOIN buddy_profiles p ON p.user_id = u.user_id
+            WHERE u.user_id != ?
+              AND u.college_verified = 1
+              AND p.is_discoverable = 1
+              AND NOT EXISTS (
+                  SELECT 1 FROM buddy_blocks b
+                  WHERE (b.blocker_id = ? AND b.blocked_id = u.user_id)
+                     OR (b.blocker_id = u.user_id AND b.blocked_id = ?)
+              )
+            ORDER BY p.updated_at DESC
+            """,
+            (current_user["user_id"], current_user["user_id"], current_user["user_id"]),
+        ).fetchall()
+
+        profiles = [
+            {
+                "id": r["user_id"],
+                "displayName": r["display_name"],
+                "department": r["department"] or "",
+                "yearOfStudy": r["year_of_study"] or "",
+                "avatarEmoji": r["avatar_emoji"] or "",
+                "shortIntro": r["short_intro"] or "",
+                "interests": json.loads(r["interests_json"] or "[]"),
+                "buddyTypes": json.loads(r["buddy_types_json"] or "[]"),
+                "interactionStyles": json.loads(r["interaction_styles_json"] or "[]"),
+                "availability": json.loads(r["availability_json"] or "[]"),
+            }
+            for r in rows
+        ]
+        return {"profiles": profiles}
+    finally:
+        conn.close()
+
+
+@app.post("/buddy/requests")
+def send_friend_request(payload: FriendRequestCreate, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    sender_id = current_user["user_id"]
+    receiver_id = payload.receiver_id
+
+    if sender_id == receiver_id:
+        raise HTTPException(status_code=400, detail="You cannot send a friend request to yourself.")
+
+    conn = get_conn()
+    try:
+        if is_blocked(conn, sender_id, receiver_id):
+            raise HTTPException(status_code=403, detail="Cannot connect with this user.")
+
+        target = conn.execute(
+            "SELECT user_id, display_name FROM users WHERE user_id = ? AND college_verified = 1",
+            (receiver_id,),
+        ).fetchone()
+        if not target:
+            raise HTTPException(status_code=404, detail="Recipient not found.")
+
+        ua, ub = sorted([sender_id, receiver_id])
+        already_conn = conn.execute(
+            "SELECT 1 FROM buddy_connections WHERE user_a = ? AND user_b = ?", (ua, ub)
+        ).fetchone()
+        if already_conn:
+            raise HTTPException(status_code=409, detail="You are already connected with this buddy.")
+
+        existing_req = conn.execute(
+            """
+            SELECT 1 FROM buddy_requests
+            WHERE ((sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?))
+              AND status = 'pending'
+            """,
+            (sender_id, receiver_id, receiver_id, sender_id),
+        ).fetchone()
+        if existing_req:
+            raise HTTPException(status_code=409, detail="A pending friend request already exists.")
+
+        req_id = str(uuid.uuid4())
+        now = now_iso()
+        conn.execute(
+            "INSERT INTO buddy_requests (request_id, sender_id, receiver_id, intro_note, status, created_at, updated_at) VALUES (?, ?, ?, ?, 'pending', ?, ?)",
+            (req_id, sender_id, receiver_id, payload.intro_note, now, now),
+        )
+        create_notification(
+            conn,
+            receiver_id,
+            "friend_request",
+            f"{current_user['display_name']} sent you a friend request.",
+        )
+        conn.commit()
+        return {"request_id": req_id, "status": "pending"}
+    finally:
+        conn.close()
+
+
+@app.get("/buddy/requests")
+def get_friend_requests(current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    uid = current_user["user_id"]
+    conn = get_conn()
+    try:
+        incoming = conn.execute(
+            """
+            SELECT r.request_id, r.sender_id, r.intro_note, r.status, r.created_at,
+                   u.display_name, p.department, p.year_of_study, p.short_intro
+            FROM buddy_requests r
+            JOIN users u ON u.user_id = r.sender_id
+            LEFT JOIN buddy_profiles p ON p.user_id = r.sender_id
+            WHERE r.receiver_id = ? AND r.status = 'pending'
+            ORDER BY r.created_at DESC
+            """,
+            (uid,),
+        ).fetchall()
+
+        outgoing = conn.execute(
+            """
+            SELECT r.request_id, r.receiver_id, r.intro_note, r.status, r.created_at,
+                   u.display_name, p.department, p.year_of_study
+            FROM buddy_requests r
+            JOIN users u ON u.user_id = r.receiver_id
+            LEFT JOIN buddy_profiles p ON p.user_id = r.receiver_id
+            WHERE r.sender_id = ? AND r.status = 'pending'
+            ORDER BY r.created_at DESC
+            """,
+            (uid,),
+        ).fetchall()
+
+        return {
+            "incoming": [dict(r) for r in incoming],
+            "outgoing": [dict(r) for r in outgoing],
+        }
+    finally:
+        conn.close()
+
+
+@app.post("/buddy/requests/{request_id}/respond")
+def respond_to_request(request_id: str, payload: FriendRequestRespond, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    uid = current_user["user_id"]
+    conn = get_conn()
+    try:
+        req = conn.execute(
+            "SELECT * FROM buddy_requests WHERE request_id = ? AND receiver_id = ? AND status = 'pending'",
+            (request_id, uid),
+        ).fetchone()
+        if not req:
+            raise HTTPException(status_code=404, detail="Pending friend request not found for your account.")
+
+        now = now_iso()
+        new_status = "accepted" if payload.action == "accept" else "declined"
+        conn.execute(
+            "UPDATE buddy_requests SET status = ?, updated_at = ? WHERE request_id = ?",
+            (new_status, now, request_id),
+        )
+
+        connection_id = None
+        if payload.action == "accept":
+            ua, ub = sorted([req["sender_id"], req["receiver_id"]])
+            connection_id = str(uuid.uuid4())
+            conn.execute(
+                "INSERT OR IGNORE INTO buddy_connections (connection_id, user_a, user_b, created_at) VALUES (?, ?, ?, ?)",
+                (connection_id, ua, ub, now),
+            )
+            create_notification(
+                conn,
+                req["sender_id"],
+                "request_accepted",
+                f"{current_user['display_name']} accepted your friend request.",
+            )
+
+        conn.commit()
+        return {"status": new_status, "connection_id": connection_id}
+    finally:
+        conn.close()
+
+
+@app.delete("/buddy/requests/{request_id}")
+def cancel_request(request_id: str, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    conn = get_conn()
+    try:
+        cur = conn.execute(
+            "UPDATE buddy_requests SET status = 'cancelled', updated_at = ? WHERE request_id = ? AND sender_id = ? AND status = 'pending'",
+            (now_iso(), request_id, current_user["user_id"]),
+        )
+        conn.commit()
+        if cur.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Pending outgoing request not found.")
+        return {"status": "cancelled"}
+    finally:
+        conn.close()
+
+
+@app.get("/buddy/connections")
+def list_connections(current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    uid = current_user["user_id"]
+    conn = get_conn()
+    try:
+        rows = conn.execute(
+            """
+            SELECT c.connection_id, c.created_at,
+                   CASE WHEN c.user_a = ? THEN c.user_b ELSE c.user_a END AS buddy_id,
+                   u.display_name, p.department, p.year_of_study, p.avatar_emoji
+            FROM buddy_connections c
+            JOIN users u ON u.user_id = (CASE WHEN c.user_a = ? THEN c.user_b ELSE c.user_a END)
+            LEFT JOIN buddy_profiles p ON p.user_id = u.user_id
+            WHERE c.user_a = ? OR c.user_b = ?
+            ORDER BY c.created_at DESC
+            """,
+            (uid, uid, uid, uid),
+        ).fetchall()
+        return {"connections": [dict(r) for r in rows]}
+    finally:
+        conn.close()
+
+
+@app.delete("/buddy/connections/{connection_id}")
+def remove_connection(connection_id: str, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    uid = current_user["user_id"]
+    conn = get_conn()
+    try:
+        cur = conn.execute(
+            "DELETE FROM buddy_connections WHERE connection_id = ? AND (user_a = ? OR user_b = ?)",
+            (connection_id, uid, uid),
+        )
+        conn.commit()
+        if cur.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Connection not found.")
+        return {"status": "disconnected"}
+    finally:
+        conn.close()
+
+
+@app.get("/buddy/conversations/{connection_id}/messages")
+def get_messages(connection_id: str, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    uid = current_user["user_id"]
+    conn = get_conn()
+    try:
+        c = conn.execute(
+            "SELECT * FROM buddy_connections WHERE connection_id = ? AND (user_a = ? OR user_b = ?)",
+            (connection_id, uid, uid),
+        ).fetchone()
+        if not c:
+            raise HTTPException(status_code=403, detail="You do not have access to this conversation.")
+
+        conn.execute(
+            "UPDATE buddy_messages SET is_read = 1 WHERE connection_id = ? AND sender_id != ?",
+            (connection_id, uid),
+        )
+        conn.commit()
+
+        rows = conn.execute(
+            "SELECT message_id, sender_id, body, is_read, sent_at FROM buddy_messages WHERE connection_id = ? ORDER BY sent_at ASC",
+            (connection_id,),
+        ).fetchall()
+        return {"messages": [dict(r) for r in rows]}
+    finally:
+        conn.close()
+
+
+@app.post("/buddy/conversations/{connection_id}/messages")
+def send_message(connection_id: str, payload: MessageCreate, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    uid = current_user["user_id"]
+    conn = get_conn()
+    try:
+        c = conn.execute(
+            "SELECT * FROM buddy_connections WHERE connection_id = ? AND (user_a = ? OR user_b = ?)",
+            (connection_id, uid, uid),
+        ).fetchone()
+        if not c:
+            raise HTTPException(status_code=403, detail="You cannot message someone you are not connected with.")
+
+        other_id = c["user_b"] if c["user_a"] == uid else c["user_a"]
+        if is_blocked(conn, uid, other_id):
+            raise HTTPException(status_code=403, detail="Messaging is disabled between blocked accounts.")
+
+        msg_id = str(uuid.uuid4())
+        now = now_iso()
+        conn.execute(
+            "INSERT INTO buddy_messages (message_id, connection_id, sender_id, body, is_read, sent_at) VALUES (?, ?, ?, ?, 0, ?)",
+            (msg_id, connection_id, uid, payload.body.strip(), now),
+        )
+        create_notification(
+            conn,
+            other_id,
+            "new_message",
+            f"New message from {current_user['display_name']}.",
+        )
+        conn.commit()
+        return {"message": {"message_id": msg_id, "sender_id": uid, "body": payload.body.strip(), "sent_at": now}}
+    finally:
+        conn.close()
+
+
+@app.post("/buddy/block")
+def block_user(payload: BlockUserRequest, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    uid = current_user["user_id"]
+    target = payload.target_user_id
+    if uid == target:
+        raise HTTPException(status_code=400, detail="Cannot block yourself.")
+    conn = get_conn()
+    try:
+        conn.execute(
+            "INSERT OR IGNORE INTO buddy_blocks (blocker_id, blocked_id, created_at) VALUES (?, ?, ?)",
+            (uid, target, now_iso()),
+        )
+        ua, ub = sorted([uid, target])
+        conn.execute("DELETE FROM buddy_connections WHERE user_a = ? AND user_b = ?", (ua, ub))
+        conn.execute(
+            "UPDATE buddy_requests SET status = 'declined', updated_at = ? WHERE ((sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?)) AND status = 'pending'",
+            (now_iso(), uid, target, target, uid),
+        )
+        conn.commit()
+        return {"status": "blocked"}
+    finally:
+        conn.close()
+
+
+@app.post("/buddy/report")
+def report_user(payload: ReportUserRequest, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    conn = get_conn()
+    try:
+        report_id = str(uuid.uuid4())
+        conn.execute(
+            "INSERT INTO buddy_reports (report_id, reporter_id, reported_id, category, details, status, created_at) VALUES (?, ?, ?, ?, ?, 'pending_review', ?)",
+            (report_id, current_user["user_id"], payload.target_user_id, payload.category, payload.details, now_iso()),
+        )
+        conn.commit()
+        return {"status": "reported", "report_id": report_id}
+    finally:
+        conn.close()
+
+
+@app.get("/notifications")
+def get_notifications(current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    conn = get_conn()
+    try:
+        rows = conn.execute(
+            "SELECT notification_id, type, message, is_read, created_at FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 30",
+            (current_user["user_id"],),
+        ).fetchall()
+        unread = sum(1 for r in rows if r["is_read"] == 0)
+        return {"unread_count": unread, "notifications": [dict(r) for r in rows]}
+    finally:
+        conn.close()
+
+
+@app.post("/notifications/read")
+def mark_notifications_read(current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    conn = get_conn()
+    try:
+        conn.execute("UPDATE notifications SET is_read = 1 WHERE user_id = ?", (current_user["user_id"],))
+        conn.commit()
+        return {"status": "read"}
+    finally:
+        conn.close()
+
+
+# =============================================================================
+# MANASU BUDDY — Live Nearby Radar Endpoints (Authenticated & Persistent)
+# =============================================================================
+
+def haversine_meters(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    r = 6371000.0
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    dphi = math.radians(lat2 - lat1)
+    dlambda = math.radians(lon2 - lon1)
+    a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
+    return 2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+
+class BuddyLocationUpdate(BaseModel):
+    location_enabled: bool = False
+    lat: Optional[float] = Field(None, ge=-90, le=90)
+    lng: Optional[float] = Field(None, ge=-180, le=180)
+
+
+class BuddyRadarScanRequest(BaseModel):
+    lat: float = Field(..., ge=-90, le=90)
+    lng: float = Field(..., ge=-180, le=180)
+    radius_meters: int = Field(1000, ge=100, le=10000)
+
+
+@app.post("/buddy/location")
+def update_buddy_location(payload: BuddyLocationUpdate, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    uid = current_user["user_id"]
+    conn = get_conn()
+    try:
+        if not payload.location_enabled:
+            conn.execute("DELETE FROM buddy_locations WHERE user_id = ?", (uid,))
+            conn.commit()
+            return {"status": "cleared", "location_enabled": False}
+
+        if not current_user["college_verified"]:
+            raise HTTPException(status_code=403, detail="College verification is required for Buddy Radar.")
+
+        prof = conn.execute("SELECT is_discoverable FROM buddy_profiles WHERE user_id = ?", (uid,)).fetchone()
+        if not prof or not prof["is_discoverable"]:
+            raise HTTPException(status_code=403, detail="Please enable Buddy discoverability in your profile first.")
+
+        if payload.lat is None or payload.lng is None:
+            raise HTTPException(status_code=400, detail="Latitude and longitude are required.")
+
+        conn.execute(
+            """
+            INSERT INTO buddy_locations (user_id, lat, lng, updated_at)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(user_id) DO UPDATE SET lat = excluded.lat, lng = excluded.lng, updated_at = excluded.updated_at
+            """,
+            (uid, payload.lat, payload.lng, now_iso()),
+        )
+        conn.commit()
+        return {"status": "updated", "location_enabled": True}
+    finally:
+        conn.close()
+
+
+@app.post("/buddy/radar/scan")
+def scan_nearby_buddies(payload: BuddyRadarScanRequest, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    if not current_user["college_verified"]:
+        raise HTTPException(status_code=403, detail="College verification is required for Buddy Radar.")
+
+    uid = current_user["user_id"]
+    cutoff = (datetime.now(timezone.utc) - timedelta(minutes=30)).isoformat()
+    conn = get_conn()
+    try:
+        # Clean up expired location records
+        conn.execute("DELETE FROM buddy_locations WHERE updated_at < ?", (cutoff,))
+        conn.commit()
+
+        rows = conn.execute(
+            """
+            SELECT l.user_id, l.lat, l.lng, u.display_name, p.interests_json, p.buddy_types_json
+            FROM buddy_locations l
+            JOIN users u ON u.user_id = l.user_id
+            JOIN buddy_profiles p ON p.user_id = l.user_id
+            WHERE l.user_id != ?
+              AND u.college_verified = 1
+              AND p.is_discoverable = 1
+              AND NOT EXISTS (
+                  SELECT 1 FROM buddy_blocks b
+                  WHERE (b.blocker_id = ? AND b.blocked_id = l.user_id)
+                     OR (b.blocker_id = l.user_id AND b.blocked_id = ?)
+              )
+            """,
+            (uid, uid, uid),
+        ).fetchall()
+
+        nearby = []
+        for r in rows:
+            dist = haversine_meters(payload.lat, payload.lng, r["lat"], r["lng"])
+            if dist <= payload.radius_meters:
+                nearby.append({
+                    "id": r["user_id"],
+                    "displayName": r["display_name"],
+                    "approxLat": round(r["lat"], 3),
+                    "approxLng": round(r["lng"], 3),
+                    "approxDistanceMeters": int(round(dist, -1)),
+                    "interests": json.loads(r["interests_json"] or "[]"),
+                    "buddyTypes": json.loads(r["buddy_types_json"] or "[]"),
+                })
+
+        nearby.sort(key=lambda x: x["approxDistanceMeters"])
+        return {"count": len(nearby), "buddies": nearby, "radius_meters": payload.radius_meters}
+    finally:
+        conn.close()
+
+
+# =============================================================================
+# MANASU EARLY SUPPORT — Check-In & ML Research Endpoints
+# =============================================================================
+
+CONSENT_STORE: Dict[str, bool] = {}
+CHECKINS_STORE: Dict[str, List[Dict[str, Any]]] = {}
+FOLLOWUP_STORE: List[Dict[str, Any]] = []
 
 
 class ConsentRequest(BaseModel):
@@ -76,7 +875,7 @@ class PredictRequest(BaseModel):
 
 @app.get("/health")
 def health_check():
-    return {"status": "ok", "service": "namma-manasu-api", "timestamp": datetime.now(timezone.utc).isoformat()}
+    return {"status": "ok", "service": "namma-manasu-api", "timestamp": now_iso()}
 
 
 @app.post("/consent")
@@ -86,14 +885,14 @@ def record_consent(payload: ConsentRequest):
         "participant_id": payload.participant_id,
         "consented_to_research": payload.consented_to_research,
         "consent_version": payload.consent_version,
-        "recorded_at": datetime.now(timezone.utc).isoformat(),
+        "recorded_at": now_iso(),
     }
 
 
 @app.post("/checkins")
 def submit_checkin(payload: CheckinRequest):
     entry = payload.model_dump()
-    entry["submitted_at"] = datetime.now(timezone.utc).isoformat()
+    entry["submitted_at"] = now_iso()
     CHECKINS_STORE.setdefault(payload.participant_id, []).append(entry)
     return {"status": "recorded", "submitted_at": entry["submitted_at"]}
 
@@ -106,7 +905,7 @@ def get_checkin_history(participant_id: str):
 @app.post("/support/followup")
 def submit_followup(payload: FollowupRequest):
     entry = payload.model_dump()
-    entry["recorded_at"] = datetime.now(timezone.utc).isoformat()
+    entry["recorded_at"] = now_iso()
     FOLLOWUP_STORE.append(entry)
     return {"status": "recorded", "recorded_at": entry["recorded_at"]}
 
@@ -146,90 +945,3 @@ def ml_predict(payload: PredictRequest):
     if not result.get("available"):
         raise HTTPException(status_code=503, detail=result.get("message"))
     return result
-
-
-# =============================================================================
-# MANASU BUDDY — Live Nearby Radar Endpoints (Geospatial, Privacy-First)
-# =============================================================================
-
-BUDDY_LOCATIONS: Dict[str, Dict[str, Any]] = {}
-
-
-def haversine_meters(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    r = 6371000.0
-    phi1, phi2 = math.radians(lat1), math.radians(lat2)
-    dphi = math.radians(lat2 - lat1)
-    dlambda = math.radians(lon2 - lon1)
-    a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
-    return 2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a))
-
-
-class BuddyLocationUpdate(BaseModel):
-    participant_id: str = Field(..., min_length=4, max_length=64)
-    display_name: str = Field(..., min_length=1, max_length=80)
-    college_verified: bool = False
-    is_discoverable: bool = False
-    location_enabled: bool = False
-    lat: Optional[float] = Field(None, ge=-90, le=90)
-    lng: Optional[float] = Field(None, ge=-180, le=180)
-    interests: List[str] = []
-    buddy_types: List[str] = []
-
-
-class BuddyRadarScanRequest(BaseModel):
-    participant_id: str = Field(..., min_length=4, max_length=64)
-    lat: float = Field(..., ge=-90, le=90)
-    lng: float = Field(..., ge=-180, le=180)
-    radius_meters: int = Field(1000, ge=100, le=10000)
-
-
-@app.post("/buddy/location")
-def update_buddy_location(payload: BuddyLocationUpdate):
-    if not payload.location_enabled or not payload.is_discoverable:
-        BUDDY_LOCATIONS.pop(payload.participant_id, None)
-        return {"status": "cleared", "location_enabled": False}
-
-    if not payload.college_verified:
-        raise HTTPException(status_code=403, detail="College verification is required for Buddy Radar.")
-
-    if payload.lat is None or payload.lng is None:
-        raise HTTPException(status_code=400, detail="Latitude and longitude are required when location sharing is enabled.")
-
-    BUDDY_LOCATIONS[payload.participant_id] = {
-        "participant_id": payload.participant_id,
-        "display_name": payload.display_name,
-        "lat": payload.lat,
-        "lng": payload.lng,
-        "interests": payload.interests,
-        "buddy_types": payload.buddy_types,
-        "updated_at": datetime.now(timezone.utc),
-    }
-    return {"status": "updated", "location_enabled": True}
-
-
-@app.post("/buddy/radar/scan")
-def scan_nearby_buddies(payload: BuddyRadarScanRequest):
-    now = datetime.now(timezone.utc)
-    freshness_cutoff = now - timedelta(minutes=30)
-    nearby = []
-
-    for pid, record in list(BUDDY_LOCATIONS.items()):
-        if pid == payload.participant_id:
-            continue
-        if record["updated_at"] < freshness_cutoff:
-            continue
-        dist = haversine_meters(payload.lat, payload.lng, record["lat"], record["lng"])
-        if dist <= payload.radius_meters:
-            # Round coordinates to ~110m precision so exact GPS is never exposed
-            nearby.append({
-                "id": pid,
-                "displayName": record["display_name"],
-                "approxLat": round(record["lat"], 3),
-                "approxLng": round(record["lng"], 3),
-                "approxDistanceMeters": int(round(dist, -1)),
-                "interests": record.get("interests", []),
-                "buddyTypes": record.get("buddy_types", []),
-            })
-
-    nearby.sort(key=lambda x: x["approxDistanceMeters"])
-    return {"count": len(nearby), "buddies": nearby, "radius_meters": payload.radius_meters}
