@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, ExternalLink } from 'lucide-react';
 import { COMFORT_QUOTES } from '../../constants/quotesData';
 
 export default function ComfortQuote() {
@@ -18,15 +18,31 @@ export default function ComfortQuote() {
       <p className="text-base sm:text-lg font-serif italic text-slate-deep leading-relaxed">
         "{quote.text}"
       </p>
-      <div className="flex items-center justify-center space-x-3 pt-1">
-        <span className="text-xs text-slate-muted">— {quote.attribution}</span>
-        <button
-          onClick={handleNext}
-          className="text-xs font-semibold text-lavender-periwinkle hover:text-slate-deep inline-flex items-center space-x-1 transition-calm"
-        >
-          <RefreshCw className="w-3 h-3" />
-          <span>Another thought</span>
-        </button>
+      <div className="space-y-1.5 pt-1">
+        <p className="text-xs font-semibold text-slate-deep">
+          — {quote.attribution}
+          {quote.role && <span className="font-normal text-slate-soft"> · {quote.role}</span>}
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3 text-[11px]">
+          {quote.sourceUrl && (
+            <a
+              href={quote.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-muted hover:text-slate-deep inline-flex items-center space-x-1 transition-calm"
+            >
+              <span>Source: {quote.sourceLabel}</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          )}
+          <button
+            onClick={handleNext}
+            className="font-semibold text-lavender-periwinkle hover:text-slate-deep inline-flex items-center space-x-1 transition-calm"
+          >
+            <RefreshCw className="w-3 h-3" />
+            <span>Another thought</span>
+          </button>
+        </div>
       </div>
     </div>
   );

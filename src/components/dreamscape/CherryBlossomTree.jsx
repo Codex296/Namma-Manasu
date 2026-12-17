@@ -55,13 +55,13 @@ export default function CherryBlossomTree() {
 
   return (
     <div
-      className="pointer-events-none fixed inset-y-0 left-0 z-[3] w-64 sm:w-96 md:w-[540px] lg:w-[660px] overflow-visible select-none"
+      className="pointer-events-none fixed inset-y-0 left-0 z-[3] w-44 sm:w-80 md:w-[500px] lg:w-[640px] overflow-visible select-none"
       aria-hidden="true"
     >
       <svg
         viewBox="0 0 640 900"
         preserveAspectRatio="xMinYMin slice"
-        className="h-full w-full opacity-90 md:opacity-95"
+        className="h-full w-full opacity-55 sm:opacity-80 md:opacity-95"
         fill="none"
       >
         <defs>

@@ -36,6 +36,8 @@ class _MockJWKClient:
 
 
 clerk_auth._jwks_client = _MockJWKClient()
+clerk_auth.CLERK_ISSUER = ""
+os.environ["CLERK_ISSUER"] = ""
 
 
 def make_clerk_jwt(sub: str, name: str, exp_minutes: int = 15) -> str:
@@ -137,3 +139,137 @@ def test_clerk_auth_journal_and_buddy_isolation():
         json={"receiver_id": "user_alice_clerk"},
         headers=bob_hdr,
     ).status_code == 403
+
+
+def test_two_user_buddy_radar_without_college_verification():
+    from api.db import get_conn
+
+    # Two independent accounts without college email verification
+    u1_tok = make_clerk_jwt("radar_user_1", "Aarav")
+    u2_tok = make_clerk_jwt("radar_user_2", "Meera")
+    u3_tok = make_clerk_jwt("radar_user_3", "FarAway")
+    h1 = {"Authorization": f"Bearer {u1_tok}"}
+    h2 = {"Authorization": f"Bearer {u2_tok}"}
+    h3 = {"Authorization": f"Bearer {u3_tok}"}
+
+    # Confirm college_verified stays False (not falsely marked verified)
+    assert client.get("/auth/me", headers=h1).json()["user"]["college_verified"] is False
+    assert client.get("/auth/me", headers=h2).json()["user"]["college_verified"] is False
+
+    # Enable discoverability without college verification
+    assert client.put("/buddy/profile", json={"is_discoverable": True, "interests": ["Music"]}, headers=h1).status_code == 200
+    assert client.put("/buddy/profile", json={"is_discoverable": True, "interests": ["Art"]}, headers=h2).status_code == 200
+    assert client.put("/buddy/profile", json={"is_discoverable": True}, headers=h3).status_code == 200
+
+    # Discovery works without college verification
+    disc = client.get("/buddy/discover", headers=h1).json()["profiles"]
+    assert any(p["id"] == "radar_user_2" for p in disc)
+
+    # Account 1 and Account 2 share nearby coordinates (~220m apart); Account 3 is >15km away
+    lat1, lng1 = 12.971642, 77.594566
+    lat2, lng2 = 12.973510, 77.595120
+    assert client.post("/buddy/location", json={"location_enabled": True, "lat": lat1, "lng": lng1}, headers=h1).status_code == 200
+    assert client.post("/buddy/location", json={"location_enabled": True, "lat": lat2, "lng": lng2}, headers=h2).status_code == 200
+    assert client.post("/buddy/location", json={"location_enabled": True, "lat": 13.1500, "lng": 77.6500}, headers=h3).status_code == 200
+
+    # Account 2 scans 1 km -> discovers Account 1, excludes self and out-of-range Account 3
+    scan2 = client.post("/buddy/radar/scan", json={"lat": lat2, "lng": lng2, "radius_meters": 1000}, headers=h2)
+    assert scan2.status_code == 200
+    buddies2 = scan2.json()["buddies"]
+    assert len(buddies2) == 1
+    assert buddies2[0]["id"] == "radar_user_1"
+    assert buddies2[0]["displayName"] == "Aarav"
+    assert buddies2[0]["approxLat"] != lat1  # Rounded approximate location only
+    assert 100 <= buddies2[0]["approxDistanceMeters"] <= 400
+
+    # Mutual discovery: Account 1 scans 1 km -> discovers Account 2
+    scan1 = client.post("/buddy/radar/scan", json={"lat": lat1, "lng": lng1, "radius_meters": 1000}, headers=h1)
+    assert scan1.status_code == 200
+    assert [b["id"] for b in scan1.json()["buddies"]] == ["radar_user_2"]
+
+    # Stop sharing removes Account 2 from Account 1's scan
+    assert client.post("/buddy/location", json={"location_enabled": False}, headers=h2).status_code == 200
+    scan1_after_stop = client.post("/buddy/radar/scan", json={"lat": lat1, "lng": lng1, "radius_meters": 1000}, headers=h1)
+    assert scan1_after_stop.json()["buddies"] == []
+
+    # Re-enable Account 2, then simulate expired timestamp (>30 mins ago) -> cleaned up automatically
+    assert client.post("/buddy/location", json={"location_enabled": True, "lat": lat2, "lng": lng2}, headers=h2).status_code == 200
+    conn = get_conn()
+    expired_ts = (datetime.now(timezone.utc) - timedelta(minutes=45)).isoformat()
+    conn.execute("UPDATE buddy_locations SET updated_at = ? WHERE user_id = ?", (expired_ts, "radar_user_2"))
+    conn.commit()
+    conn.close()
+    scan1_expired = client.post("/buddy/radar/scan", json={"lat": lat1, "lng": lng1, "radius_meters": 1000}, headers=h1)
+    assert scan1_expired.json()["buddies"] == []
+
+    # Re-enable Account 2, then block Account 2 -> excluded from Radar
+    assert client.post("/buddy/location", json={"location_enabled": True, "lat": lat2, "lng": lng2}, headers=h2).status_code == 200
+    assert client.post("/buddy/block", json={"target_user_id": "radar_user_2"}, headers=h1).status_code == 200
+    scan1_blocked = client.post("/buddy/radar/scan", json={"lat": lat1, "lng": lng1, "radius_meters": 1000}, headers=h1)
+    assert scan1_blocked.json()["buddies"] == []
+
+
+def test_stories_of_hope_moderation_workflow():
+    author_tok = make_clerk_jwt("story_author", "Priya")
+    other_tok = make_clerk_jwt("story_other", "Rohan")
+    author_hdr = {"Authorization": f"Bearer {author_tok}"}
+    other_hdr = {"Authorization": f"Bearer {other_tok}"}
+    mod_hdr = {"X-API-Key": os.getenv("API_SECRET_KEY", "dev-only-secret-key")}
+
+    # Submit a genuine hopeful story (anonymous)
+    sub = client.post(
+        "/stories",
+        json={
+            "title": "Taking one small step during finals",
+            "content": "I felt overwhelmed all semester, so I finally spoke to a campus counsellor and started taking short evening walks.",
+            "topic": "Academic Pressure",
+            "is_anonymous": True,
+        },
+        headers=author_hdr,
+    )
+    assert sub.status_code == 200
+    story_id = sub.json()["story_id"]
+    assert sub.json()["status"] == "pending_review"
+
+    # Pending story must NOT be public
+    assert all(s["id"] != story_id for s in client.get("/stories").json()["stories"])
+
+    # Another user cannot delete author's story
+    assert client.delete(f"/stories/{story_id}", headers=other_hdr).status_code == 404
+
+    # Moderator approves story with notes (notes must remain private)
+    dec = client.post(
+        f"/moderation/stories/{story_id}/decision",
+        json={"status": "approved", "moderation_notes": "Internal mod note: safe & hopeful"},
+        headers=mod_hdr,
+    )
+    assert dec.status_code == 200
+
+    pub = [s for s in client.get("/stories").json()["stories"] if s["id"] == story_id]
+    assert len(pub) == 1
+    assert pub[0]["authorName"] == "Anonymous student"
+    assert "moderationNotes" not in pub[0]
+    assert "moderation_notes" not in pub[0]
+
+    # Submit a flagged story and reject it -> stays hidden
+    flagged = client.post(
+        "/stories",
+        json={
+            "title": "Check out this link",
+            "content": "Visit https://spam.example.com or email test@example.com for more details right now.",
+            "topic": "Hope & Coping",
+            "is_anonymous": False,
+        },
+        headers=author_hdr,
+    )
+    assert flagged.status_code == 200
+    assert "spam_or_ads" in flagged.json()["auto_screen_flags"]
+    assert "possible_pii" in flagged.json()["auto_screen_flags"]
+    flagged_id = flagged.json()["story_id"]
+
+    assert client.post(
+        f"/moderation/stories/{flagged_id}/decision",
+        json={"status": "rejected"},
+        headers=mod_hdr,
+    ).status_code == 200
+    assert all(s["id"] != flagged_id for s in client.get("/stories").json()["stories"])

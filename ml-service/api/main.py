@@ -9,10 +9,12 @@ Provides persistent SQLite-backed endpoints for:
 """
 
 import os
+import re
 import json
 import math
 import uuid
 import secrets
+import logging
 from collections import defaultdict
 from datetime import datetime, timezone, timedelta
 from typing import Optional, Dict, Any, List
@@ -27,6 +29,8 @@ from api.db import get_conn, init_db, now_iso
 from api.clerk_auth import get_current_clerk_user
 
 load_dotenv()
+
+logger = logging.getLogger("namma_manasu")
 
 API_SECRET_KEY = os.getenv("API_SECRET_KEY", "dev-only-secret-key")
 ML_MODEL_DIR = os.getenv("ML_MODEL_DIR", "./models")
@@ -361,23 +365,16 @@ def update_my_buddy_profile(payload: BuddyProfileUpdate, current_user: Dict[str,
 
 @app.get("/buddy/discover")
 def discover_buddies(current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
-    if not current_user["college_verified"]:
-        raise HTTPException(
-            status_code=403,
-            detail="College email verification is required to discover peers in MANASU BUDDY.",
-        )
-
     conn = get_conn()
     try:
         rows = conn.execute(
             """
-            SELECT u.user_id, u.display_name,
+            SELECT u.user_id, u.display_name, u.college_verified,
                    p.department, p.year_of_study, p.avatar_emoji, p.short_intro,
                    p.interests_json, p.buddy_types_json, p.interaction_styles_json, p.availability_json
             FROM users u
             JOIN buddy_profiles p ON p.user_id = u.user_id
             WHERE u.user_id != ?
-              AND u.college_verified = 1
               AND p.is_discoverable = 1
               AND NOT EXISTS (
                   SELECT 1 FROM buddy_blocks b
@@ -423,7 +420,7 @@ def send_friend_request(payload: FriendRequestCreate, current_user: Dict[str, An
             raise HTTPException(status_code=403, detail="Cannot connect with this user.")
 
         target = conn.execute(
-            "SELECT user_id, display_name FROM users WHERE user_id = ? AND college_verified = 1",
+            "SELECT user_id, display_name FROM users WHERE user_id = ?",
             (receiver_id,),
         ).fetchone()
         if not target:
@@ -760,9 +757,6 @@ def update_buddy_location(payload: BuddyLocationUpdate, current_user: Dict[str, 
             conn.commit()
             return {"status": "cleared", "location_enabled": False}
 
-        if not current_user["college_verified"]:
-            raise HTTPException(status_code=403, detail="College verification is required for Buddy Radar.")
-
         prof = conn.execute("SELECT is_discoverable FROM buddy_profiles WHERE user_id = ?", (uid,)).fetchone()
         if not prof or not prof["is_discoverable"]:
             raise HTTPException(status_code=403, detail="Please enable Buddy discoverability in your profile first.")
@@ -779,6 +773,7 @@ def update_buddy_location(payload: BuddyLocationUpdate, current_user: Dict[str, 
             (uid, payload.lat, payload.lng, now_iso()),
         )
         conn.commit()
+        logger.info("Buddy location updated (sharing enabled)")
         return {"status": "updated", "location_enabled": True}
     finally:
         conn.close()
@@ -786,9 +781,6 @@ def update_buddy_location(payload: BuddyLocationUpdate, current_user: Dict[str, 
 
 @app.post("/buddy/radar/scan")
 def scan_nearby_buddies(payload: BuddyRadarScanRequest, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
-    if not current_user["college_verified"]:
-        raise HTTPException(status_code=403, detail="College verification is required for Buddy Radar.")
-
     uid = current_user["user_id"]
     cutoff = (datetime.now(timezone.utc) - timedelta(minutes=30)).isoformat()
     conn = get_conn()
@@ -804,7 +796,6 @@ def scan_nearby_buddies(payload: BuddyRadarScanRequest, current_user: Dict[str, 
             JOIN users u ON u.user_id = l.user_id
             JOIN buddy_profiles p ON p.user_id = l.user_id
             WHERE l.user_id != ?
-              AND u.college_verified = 1
               AND p.is_discoverable = 1
               AND NOT EXISTS (
                   SELECT 1 FROM buddy_blocks b
@@ -830,7 +821,260 @@ def scan_nearby_buddies(payload: BuddyRadarScanRequest, current_user: Dict[str, 
                 })
 
         nearby.sort(key=lambda x: x["approxDistanceMeters"])
-        return {"count": len(nearby), "buddies": nearby, "radius_meters": payload.radius_meters}
+        logger.info("Buddy radar scan completed: radius=%sm matches=%s", payload.radius_meters, len(nearby))
+        return {"count": len(nearby), "buddies": nearby, "radius_meters": payload.radius_meters, "expires_in_minutes": 30}
+    finally:
+        conn.close()
+
+
+# =============================================================================
+# Stories of Hope — User Submissions & Human-Moderated Pipeline
+# =============================================================================
+
+SAFETY_FLAG_PATTERNS = [
+    ("self_harm_encouragement", re.compile(r"\b(kill yourself|end your life|suicide method|how to die|better off dead|encourage self[- ]?harm)\b", re.I)),
+    ("hopelessness_encouragement", re.compile(r"\b(give up completely|nothing will ever get better|no point trying anymore|hopeless forever)\b", re.I)),
+    ("spam_or_ads", re.compile(r"(https?://\S+|buy now|promo code|telegram\.me|wa\.me)", re.I)),
+    ("possible_pii", re.compile(r"([a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+|\b\d{10}\b)")),
+]
+
+
+def screen_story_content(title: str, content: str) -> List[str]:
+    """Initial automated screening only. Never auto-publishes or auto-rejects genuine sadness."""
+    combined = f"{title}\n{content}"
+    flags = []
+    for flag_name, pattern in SAFETY_FLAG_PATTERNS:
+        if pattern.search(combined):
+            flags.append(flag_name)
+    return flags
+
+
+class StorySubmitRequest(BaseModel):
+    title: str = Field(..., min_length=3, max_length=140)
+    content: str = Field(..., min_length=20, max_length=8000)
+    topic: Optional[str] = Field("Hope & Coping", max_length=60)
+    is_anonymous: bool = True
+
+
+class StoryReportRequest(BaseModel):
+    reason: str = Field(..., min_length=3, max_length=120)
+    details: Optional[str] = Field(None, max_length=1000)
+
+
+class StoryModerationDecision(BaseModel):
+    status: str = Field(..., pattern="^(approved|needs_revision|rejected|pending_review)$")
+    content_advisory: Optional[str] = Field(None, max_length=300)
+    moderation_notes: Optional[str] = Field(None, max_length=500)
+
+
+@app.get("/stories")
+def list_published_stories():
+    conn = get_conn()
+    try:
+        rows = conn.execute(
+            """
+            SELECT story_id, title, content, topic, author_display_name, is_anonymous,
+                   reading_time_minutes, content_advisory, published_at, created_at
+            FROM community_stories
+            WHERE status = 'approved'
+            ORDER BY COALESCE(published_at, created_at) DESC
+            """
+        ).fetchall()
+        stories = []
+        for r in rows:
+            stories.append({
+                "id": r["story_id"],
+                "title": r["title"],
+                "content": r["content"],
+                "topic": r["topic"],
+                "authorName": "Anonymous student" if r["is_anonymous"] else r["author_display_name"],
+                "isAnonymous": bool(r["is_anonymous"]),
+                "readingTimeMinutes": r["reading_time_minutes"],
+                "contentAdvisory": r["content_advisory"],
+                "publishedAt": r["published_at"] or r["created_at"],
+            })
+        return {"stories": stories}
+    finally:
+        conn.close()
+
+
+@app.post("/stories")
+def submit_story(payload: StorySubmitRequest, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    uid = current_user["user_id"]
+    title = payload.title.strip()
+    content = payload.content.strip()
+    topic = (payload.topic or "Hope & Coping").strip() or "Hope & Coping"
+    word_count = len(content.split())
+    reading_time = max(1, math.ceil(word_count / 180))
+    flags = screen_story_content(title, content)
+
+    story_id = f"story_{uuid.uuid4().hex[:12]}"
+    now = now_iso()
+    conn = get_conn()
+    try:
+        conn.execute(
+            """
+            INSERT INTO community_stories (
+                story_id, author_user_id, title, content, topic,
+                author_display_name, is_anonymous, reading_time_minutes,
+                status, auto_screen_flags_json, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending_review', ?, ?, ?)
+            """,
+            (
+                story_id,
+                uid,
+                title,
+                content,
+                topic,
+                current_user["display_name"],
+                1 if payload.is_anonymous else 0,
+                reading_time,
+                json.dumps(flags),
+                now,
+                now,
+            ),
+        )
+        conn.commit()
+        return {
+            "story_id": story_id,
+            "status": "pending_review",
+            "auto_screen_flags": flags,
+            "message": "Your story will be reviewed before it appears publicly.",
+        }
+    finally:
+        conn.close()
+
+
+@app.get("/stories/mine")
+def list_my_stories(current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    uid = current_user["user_id"]
+    conn = get_conn()
+    try:
+        rows = conn.execute(
+            """
+            SELECT story_id, title, content, topic, is_anonymous, reading_time_minutes,
+                   status, content_advisory, created_at, published_at
+            FROM community_stories
+            WHERE author_user_id = ?
+            ORDER BY created_at DESC
+            """,
+            (uid,),
+        ).fetchall()
+        return {
+            "stories": [
+                {
+                    "id": r["story_id"],
+                    "title": r["title"],
+                    "content": r["content"],
+                    "topic": r["topic"],
+                    "isAnonymous": bool(r["is_anonymous"]),
+                    "readingTimeMinutes": r["reading_time_minutes"],
+                    "status": r["status"],
+                    "contentAdvisory": r["content_advisory"],
+                    "createdAt": r["created_at"],
+                    "publishedAt": r["published_at"],
+                }
+                for r in rows
+            ]
+        }
+    finally:
+        conn.close()
+
+
+@app.delete("/stories/{story_id}")
+def delete_my_story(story_id: str, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    uid = current_user["user_id"]
+    conn = get_conn()
+    try:
+        cur = conn.execute(
+            "DELETE FROM community_stories WHERE story_id = ? AND author_user_id = ?",
+            (story_id, uid),
+        )
+        conn.commit()
+        if cur.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Story not found or not owned by you.")
+        return {"status": "deleted", "story_id": story_id}
+    finally:
+        conn.close()
+
+
+@app.post("/stories/{story_id}/report")
+def report_story(story_id: str, payload: StoryReportRequest, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    conn = get_conn()
+    try:
+        exists = conn.execute(
+            "SELECT story_id FROM community_stories WHERE story_id = ? AND status = 'approved'",
+            (story_id,),
+        ).fetchone()
+        if not exists:
+            raise HTTPException(status_code=404, detail="Published story not found.")
+        report_id = f"srep_{uuid.uuid4().hex[:12]}"
+        conn.execute(
+            """
+            INSERT INTO story_reports (report_id, story_id, reporter_user_id, reason, details, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (report_id, story_id, current_user["user_id"], payload.reason.strip(), (payload.details or "").strip(), now_iso()),
+        )
+        conn.commit()
+        return {"report_id": report_id, "status": "pending_review"}
+    finally:
+        conn.close()
+
+
+@app.get("/moderation/stories", dependencies=[Depends(verify_api_key)])
+def moderation_list_stories(status: Optional[str] = None):
+    conn = get_conn()
+    try:
+        if status:
+            rows = conn.execute(
+                "SELECT * FROM community_stories WHERE status = ? ORDER BY created_at DESC",
+                (status,),
+            ).fetchall()
+        else:
+            rows = conn.execute("SELECT * FROM community_stories ORDER BY created_at DESC").fetchall()
+        return {
+            "stories": [
+                {
+                    "id": r["story_id"],
+                    "title": r["title"],
+                    "content": r["content"],
+                    "topic": r["topic"],
+                    "authorDisplayName": r["author_display_name"],
+                    "isAnonymous": bool(r["is_anonymous"]),
+                    "status": r["status"],
+                    "autoScreenFlags": json.loads(r["auto_screen_flags_json"] or "[]"),
+                    "contentAdvisory": r["content_advisory"],
+                    "moderationNotes": r["moderation_notes"],
+                    "createdAt": r["created_at"],
+                }
+                for r in rows
+            ]
+        }
+    finally:
+        conn.close()
+
+
+@app.post("/moderation/stories/{story_id}/decision", dependencies=[Depends(verify_api_key)])
+def moderation_decide_story(story_id: str, payload: StoryModerationDecision):
+    conn = get_conn()
+    try:
+        row = conn.execute("SELECT story_id FROM community_stories WHERE story_id = ?", (story_id,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Story not found.")
+        now = now_iso()
+        published_at = now if payload.status == "approved" else None
+        conn.execute(
+            """
+            UPDATE community_stories
+            SET status = ?, content_advisory = ?, moderation_notes = ?, updated_at = ?,
+                published_at = COALESCE(?, published_at)
+            WHERE story_id = ?
+            """,
+            (payload.status, payload.content_advisory, payload.moderation_notes, now, published_at, story_id),
+        )
+        conn.commit()
+        return {"story_id": story_id, "status": payload.status}
     finally:
         conn.close()
 

@@ -26,7 +26,7 @@ export default function CalmMusicPlayer() {
   }
 
   return (
-    <div className="fixed bottom-4 left-4 z-30 w-[300px] sm:w-[320px] rounded-2xl bg-pure/95 backdrop-blur-md border border-lavender-lilac/80 shadow-calm-md overflow-hidden">
+    <div className="fixed bottom-4 left-4 z-30 w-[calc(100vw-2rem)] max-w-[320px] rounded-2xl bg-pure/95 backdrop-blur-md border border-lavender-lilac/80 shadow-calm-md overflow-hidden">
       {/* Compact Header */}
       <div className="px-3 py-2 bg-lavender-mist/60 border-b border-lavender-lilac/50 flex items-center justify-between text-xs text-slate-deep">
         <div className="flex items-center space-x-1.5 font-semibold">

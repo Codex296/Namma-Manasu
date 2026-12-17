@@ -75,9 +75,12 @@ export default function AuthPage({ onNavigate }) {
               Hello, {user.display_name}
             </h1>
             <p className="text-xs text-slate-soft">
-              {user.college_verified
-                ? 'College Email Verified'
-                : 'College Verification Pending (enter an approved institutional email below)'}
+              College verification status:{' '}
+              <span className="font-semibold text-slate-deep">
+                {user.college_verified
+                  ? 'Verified'
+                  : 'Not verified (not currently required to use MANASU BUDDY)'}
+              </span>
             </p>
           </div>
           <UserButton afterSignOutUrl="/" />
@@ -101,10 +104,10 @@ export default function AuthPage({ onNavigate }) {
 
         <form onSubmit={handleUpdateAccount} className="p-6 rounded-2xl bg-pure/90 border border-lavender-lilac/70 space-y-4">
           <h2 className="font-display font-semibold text-lg text-slate-deep">
-            Public Display Name & College Verification
+            Public Display Name & Optional College Email
           </h2>
           <p className="text-xs text-slate-soft">
-            Google Sign-In authenticates your account, while college verification is checked separately on our backend. Your private email is never shown to other students.
+            Google Sign-In authenticates your account. College email verification is currently optional, and your private email is never shown to other students.
           </p>
           <div className="space-y-3">
             <div>

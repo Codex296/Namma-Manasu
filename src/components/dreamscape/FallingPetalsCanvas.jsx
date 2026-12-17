@@ -91,6 +91,11 @@ export default function FallingPetalsCanvas() {
     };
 
     const tick = (now) => {
+      if (document.hidden) {
+        lastTime = now;
+        animId = requestAnimationFrame(tick);
+        return;
+      }
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
@@ -114,11 +119,19 @@ export default function FallingPetalsCanvas() {
       animId = requestAnimationFrame(tick);
     };
 
+    const handleVisibility = () => {
+      if (!document.hidden) {
+        lastTime = performance.now();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
     animId = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [shouldReduceMotion]);
 

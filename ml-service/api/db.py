@@ -130,10 +130,39 @@ def init_db():
                 updated_at TEXT NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS community_stories (
+                story_id TEXT PRIMARY KEY,
+                author_user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+                title TEXT NOT NULL,
+                content TEXT NOT NULL,
+                topic TEXT NOT NULL DEFAULT 'Hope & Coping',
+                author_display_name TEXT NOT NULL,
+                is_anonymous INTEGER NOT NULL DEFAULT 1,
+                reading_time_minutes INTEGER NOT NULL DEFAULT 2,
+                content_advisory TEXT,
+                status TEXT NOT NULL DEFAULT 'pending_review',
+                auto_screen_flags_json TEXT NOT NULL DEFAULT '[]',
+                moderation_notes TEXT,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                published_at TEXT
+            );
+
+            CREATE TABLE IF NOT EXISTS story_reports (
+                report_id TEXT PRIMARY KEY,
+                story_id TEXT NOT NULL REFERENCES community_stories(story_id) ON DELETE CASCADE,
+                reporter_user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+                reason TEXT NOT NULL,
+                details TEXT,
+                status TEXT NOT NULL DEFAULT 'pending_review',
+                created_at TEXT NOT NULL
+            );
+
             CREATE INDEX IF NOT EXISTS idx_journal_user ON journal_entries(user_id, updated_at);
             CREATE INDEX IF NOT EXISTS idx_requests_receiver ON buddy_requests(receiver_id, status);
             CREATE INDEX IF NOT EXISTS idx_messages_conn ON buddy_messages(connection_id, sent_at);
             CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(user_id, is_read, created_at);
+            CREATE INDEX IF NOT EXISTS idx_stories_status ON community_stories(status, published_at);
             """
         )
         conn.commit()

@@ -36,7 +36,7 @@ export default function ScrollCloudsBackground() {
       {/* Small Cloud 1 (Top Left) */}
       <motion.svg
         viewBox="0 0 260 100"
-        className="absolute top-24 left-[6%] w-44 sm:w-56 opacity-65"
+        className="absolute top-24 left-[6%] w-44 sm:w-56 opacity-65 will-change-transform"
         style={shouldReduceMotion ? undefined : { x: cloud1X, y: cloud1Y }}
         fill="none"
       >
@@ -50,7 +50,7 @@ export default function ScrollCloudsBackground() {
       {/* Small Cloud 2 (Mid Right) */}
       <motion.svg
         viewBox="0 0 280 110"
-        className="absolute top-[42%] right-[5%] w-48 sm:w-64 opacity-55"
+        className="absolute top-[42%] right-[5%] w-48 sm:w-64 opacity-55 will-change-transform"
         style={shouldReduceMotion ? undefined : { x: cloud2X, y: cloud2Y }}
         fill="none"
       >
@@ -64,7 +64,7 @@ export default function ScrollCloudsBackground() {
       {/* Small Cloud 3 (Lower Left) */}
       <motion.svg
         viewBox="0 0 240 96"
-        className="hidden sm:block absolute bottom-28 left-[14%] w-44 opacity-60"
+        className="hidden sm:block absolute bottom-28 left-[14%] w-44 opacity-60 will-change-transform"
         style={shouldReduceMotion ? undefined : { x: cloud3X, y: cloud3Y }}
         fill="none"
       >

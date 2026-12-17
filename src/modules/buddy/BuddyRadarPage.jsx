@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import L from 'leaflet';
 import { MapContainer, TileLayer, Marker, Popup, Circle, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
@@ -22,12 +23,52 @@ const RADIUS_OPTIONS = [
   { label: '5 km', value: 5000 },
 ];
 
-function RecenterMap({ center }) {
+function RecenterMap({ center, recenterTrigger }) {
   const map = useMap();
   useEffect(() => {
-    if (center) map.setView(center, map.getZoom());
-  }, [center, map]);
+    if (center) {
+      map.setView(center, map.getZoom(), { animate: true });
+    }
+  }, [center, recenterTrigger, map]);
   return null;
+}
+
+function getDevicePosition() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject({ code: 0, message: 'Geolocation is not supported by your browser.' });
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      resolve,
+      (err) => {
+        // Retry once with standard accuracy if high accuracy timed out or was unavailable
+        if (err.code === 2 || err.code === 3) {
+          navigator.geolocation.getCurrentPosition(resolve, reject, {
+            enableHighAccuracy: false,
+            timeout: 12000,
+            maximumAge: 60000,
+          });
+        } else {
+          reject(err);
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+    );
+  });
+}
+
+function formatGeolocationError(err) {
+  if (err?.code === 1) {
+    return 'Location permission was denied in your browser. Allow location access in your browser settings and retry, or browse Buddy profiles without location.';
+  }
+  if (err?.code === 2) {
+    return 'Your device location is currently unavailable. Check that Location Services are enabled on your device/OS and retry.';
+  }
+  if (err?.code === 3) {
+    return 'Getting your location timed out. Please ensure Location Services are enabled and retry.';
+  }
+  return err?.message || 'Could not determine your current location. Please check browser permissions and retry.';
 }
 
 export default function BuddyRadarPage({
@@ -42,88 +83,95 @@ export default function BuddyRadarPage({
   const [errorMessage, setErrorMessage] = useState('');
   const [radiusMeters, setRadiusMeters] = useState(1000);
   const [userCoords, setUserCoords] = useState(null);
+  const [accuracyMeters, setAccuracyMeters] = useState(null);
+  const [recenterTrigger, setRecenterTrigger] = useState(0);
   const [nearbyBuddies, setNearbyBuddies] = useState([]);
   const [viewMode, setViewMode] = useState('map'); // 'map' | 'list'
   const [locationSharing, setLocationSharing] = useState(false);
   const [sharingNotice, setSharingNotice] = useState('');
 
-  const participantId = userProfile?.collegeEmail || 'local-student-preview';
+  const youAreHereIcon = useMemo(
+    () =>
+      L.divIcon({
+        className: 'namma-you-marker',
+        html: '<div style="width:18px;height:18px;border-radius:9999px;background:#46546D;border:3px solid #FFFFFF;box-shadow:0 0 0 4px rgba(146,149,199,0.45);"></div>',
+        iconSize: [18, 18],
+        iconAnchor: [9, 9],
+      }),
+    []
+  );
+
+  const buddyMarkerIcon = useMemo(
+    () =>
+      L.divIcon({
+        className: 'namma-buddy-marker',
+        html: '<div style="width:16px;height:16px;border-radius:9999px;background:#9295C7;border:2.5px solid #FFFFFF;box-shadow:0 2px 6px rgba(70,84,109,0.35);"></div>',
+        iconSize: [16, 16],
+        iconAnchor: [8, 8],
+      }),
+    []
+  );
 
   const runScan = async (overrideRadius = radiusMeters) => {
     if (!navigator.geolocation) {
       setPhase('error');
-      setErrorMessage('Geolocation is not supported by your browser.');
+      setErrorMessage('Geolocation is not supported by your browser. You can still browse Buddy profiles without location.');
       return;
     }
 
     setPhase('scanning');
     setErrorMessage('');
-    setStatusText('Getting your location...');
+    setStatusText('Requesting location permission...');
 
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        try {
-          const lat = pos.coords.latitude;
-          const lng = pos.coords.longitude;
-          setUserCoords([lat, lng]);
-          setStatusText('Looking around your campus...');
+    try {
+      setStatusText('Getting current coordinates...');
+      const pos = await getDevicePosition();
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+      const acc = typeof pos.coords.accuracy === 'number' ? Math.round(pos.coords.accuracy) : null;
+      setUserCoords([lat, lng]);
+      setAccuracyMeters(acc);
+      setRecenterTrigger((n) => n + 1);
 
-          if (locationSharing && userProfile?.is_discoverable) {
-            const locRes = await apiClient.updateBuddyLocation({
-              location_enabled: true,
-              lat,
-              lng,
-            });
-            if (!locRes.ok) {
-              setPhase('error');
-              setErrorMessage(locRes.error || 'Could not update your location sharing status.');
-              return;
-            }
-          }
-
-          setStatusText('Searching for nearby buddies...');
-          const res = await apiClient.scanNearbyBuddies({
-            lat,
-            lng,
-            radius_meters: overrideRadius,
-          });
-
-          if (!res.ok) {
-            setPhase('error');
-            setErrorMessage(
-              res.error ||
-                'Unable to reach the Buddy Radar backend service. Please ensure the FastAPI backend is running.'
-            );
-            return;
-          }
-
-          setNearbyBuddies(res.data?.buddies || []);
-          setPhase('results');
-        } catch (e) {
+      setStatusText('Checking location-sharing preference...');
+      if (locationSharing && userProfile?.is_discoverable) {
+        const locRes = await apiClient.updateBuddyLocation({
+          location_enabled: true,
+          lat,
+          lng,
+        });
+        if (!locRes.ok) {
+          console.warn('[BuddyRadar] Location update failed:', locRes.error);
           setPhase('error');
-          setErrorMessage(e?.message || 'Unexpected error during nearby scan.');
+          setErrorMessage(locRes.error || 'Could not update your location sharing status on the backend.');
+          return;
         }
-      },
-      (err) => {
+      }
+
+      setStatusText('Searching for nearby students...');
+      const res = await apiClient.scanNearbyBuddies({
+        lat,
+        lng,
+        radius_meters: overrideRadius,
+      });
+
+      if (!res.ok) {
+        console.warn('[BuddyRadar] Scan request failed:', res.error);
         setPhase('error');
-        if (err.code === 1) {
-          setErrorMessage(
-            'Location permission was denied. You can still browse buddy profiles without sharing your location.'
-          );
-        } else if (err.code === 2) {
-          setErrorMessage(
-            'Your device location is currently unavailable. Check that Location Services are enabled in your OS/browser.'
-          );
-        } else if (err.code === 3) {
-          setErrorMessage(
-            'Getting your location timed out. Please ensure Location Services are enabled and try again.'
-          );
-        } else {
-          setErrorMessage('Could not determine your current location. Please try again.');
-        }
-      },
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
-    );
+        setErrorMessage(
+          res.error ||
+            'Unable to reach the Buddy Radar backend service. Please ensure the FastAPI backend is running and you are signed in.'
+        );
+        return;
+      }
+
+      setNearbyBuddies(res.data?.buddies || []);
+      setPhase('results');
+    } catch (err) {
+      console.warn('[BuddyRadar] Geolocation failed:', err?.code || err?.message);
+      setPhase('error');
+      setErrorMessage(formatGeolocationError(err));
+    }
   };
 
   const handleToggleLocationSharing = async () => {
@@ -133,15 +181,44 @@ export default function BuddyRadarPage({
       setSharingNotice('Enable Buddy discoverability in My Profile & Privacy first to share your location.');
       return;
     }
-    setLocationSharing(next);
+
     if (!next) {
-      await apiClient.updateBuddyLocation({ location_enabled: false });
-    } else if (userCoords && userProfile?.is_discoverable) {
-      await apiClient.updateBuddyLocation({
+      setLocationSharing(false);
+      const res = await apiClient.updateBuddyLocation({ location_enabled: false });
+      if (!res.ok) {
+        setSharingNotice(res.error || 'Could not clear your shared location on the server.');
+      } else {
+        setSharingNotice('Location sharing stopped. You are no longer visible on Buddy Radar.');
+      }
+      return;
+    }
+
+    try {
+      let coords = userCoords;
+      if (!coords) {
+        setSharingNotice('Requesting your current location...');
+        const pos = await getDevicePosition();
+        coords = [pos.coords.latitude, pos.coords.longitude];
+        setUserCoords(coords);
+        if (typeof pos.coords.accuracy === 'number') {
+          setAccuracyMeters(Math.round(pos.coords.accuracy));
+        }
+      }
+      const res = await apiClient.updateBuddyLocation({
         location_enabled: true,
-        lat: userCoords[0],
-        lng: userCoords[1],
+        lat: coords[0],
+        lng: coords[1],
       });
+      if (!res.ok) {
+        setLocationSharing(false);
+        setSharingNotice(res.error || 'Could not enable location sharing.');
+        return;
+      }
+      setLocationSharing(true);
+      setSharingNotice('Location sharing is on (approximate area only, expires automatically after 30 minutes).');
+    } catch (err) {
+      setLocationSharing(false);
+      setSharingNotice(formatGeolocationError(err));
     }
   };
 
@@ -169,7 +246,7 @@ export default function BuddyRadarPage({
               : 'bg-pure border border-lavender-lilac text-slate-deep hover:bg-lavender-mist'
           }`}
         >
-          {locationSharing ? 'Location Sharing: On' : 'Location Sharing: Off'}
+          {locationSharing ? 'Stop Sharing Location' : 'Share My Location'}
         </button>
       </div>
 
@@ -294,10 +371,16 @@ export default function BuddyRadarPage({
         <div className="space-y-6">
           {/* Controls Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-pure/90 border border-lavender-lilac/70">
-            <div className="flex items-center space-x-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="font-semibold text-slate-deep">
                 {nearbyBuddies.length} {nearbyBuddies.length === 1 ? 'student' : 'students'} nearby
               </span>
+              {accuracyMeters !== null && (
+                <>
+                  <span className="text-slate-muted">·</span>
+                  <span className="text-slate-soft">Location accuracy: ~{accuracyMeters} m</span>
+                </>
+              )}
               <span className="text-slate-muted">·</span>
               <select
                 value={radiusMeters}
@@ -336,7 +419,7 @@ export default function BuddyRadarPage({
           {viewMode === 'map' && userCoords && (
             <div className="relative h-[360px] rounded-2xl overflow-hidden border border-lavender-lilac shadow-calm-sm z-10">
               <MapContainer center={userCoords} zoom={15} scrollWheelZoom={false} className="h-full w-full">
-                <RecenterMap center={userCoords} />
+                <RecenterMap center={userCoords} recenterTrigger={recenterTrigger} />
                 <TileLayer
                   attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                   url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -346,11 +429,11 @@ export default function BuddyRadarPage({
                   radius={radiusMeters}
                   pathOptions={{ color: '#9295C7', fillColor: '#CDE7F5', fillOpacity: 0.2 }}
                 />
-                <Marker position={userCoords}>
+                <Marker position={userCoords} icon={youAreHereIcon}>
                   <Popup>You are here</Popup>
                 </Marker>
                 {nearbyBuddies.map((b) => (
-                  <Marker key={b.id} position={[b.approxLat, b.approxLng]}>
+                  <Marker key={b.id} position={[b.approxLat, b.approxLng]} icon={buddyMarkerIcon}>
                     <Popup>
                       <div className="text-xs text-slate-deep space-y-1">
                         <p className="font-semibold">{b.displayName}</p>
@@ -361,7 +444,7 @@ export default function BuddyRadarPage({
                 ))}
               </MapContainer>
               <button
-                onClick={() => setUserCoords([...userCoords])}
+                onClick={() => setRecenterTrigger((n) => n + 1)}
                 className="absolute bottom-3 right-3 z-[400] p-2.5 rounded-full bg-pure border border-lavender-lilac shadow-calm-sm text-slate-deep hover:bg-cloud"
                 title="Recenter map"
                 aria-label="Recenter map"

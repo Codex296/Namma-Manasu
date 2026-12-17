@@ -50,10 +50,8 @@ export default function BuddyHomePage({ onNavigate, onOpenCrisis }) {
       setUnreadCount(notifRes.data.unread_count || 0);
     }
 
-    if (user.college_verified) {
-      const discRes = await apiClient.discoverBuddies();
-      if (discRes.ok) setDiscoverProfiles(discRes.data.profiles || []);
-    }
+    const discRes = await apiClient.discoverBuddies();
+    if (discRes.ok) setDiscoverProfiles(discRes.data.profiles || []);
   };
 
   useEffect(() => {
@@ -129,7 +127,7 @@ export default function BuddyHomePage({ onNavigate, onOpenCrisis }) {
           Sometimes, having someone beside you changes everything.
         </h1>
         <p className="text-sm text-slate-soft leading-relaxed">
-          To keep our campus community safe, MANASU BUDDY requires signing in with a verified college account before browsing peers or sending friend requests.
+          To keep our community safe, MANASU BUDDY requires signing in with your Google account via Clerk before browsing peers or sending friend requests.
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-2">
           <button
@@ -163,20 +161,6 @@ export default function BuddyHomePage({ onNavigate, onOpenCrisis }) {
           Your buddy can offer companionship and support, but they are not a substitute for professional mental health care. Always meet in public campus locations.
         </p>
       </header>
-
-      {!user.college_verified && (
-        <div className="p-4 rounded-2xl bg-pastel-pink/60 border border-lavender-lilac text-xs text-slate-deep flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <p>
-            <strong>College Verification Required:</strong> Update your account with an approved institutional email (e.g. <code>@college.edu</code> or <code>@ac.in</code>) to unlock Buddy discovery and requests.
-          </p>
-          <button
-            onClick={() => onNavigate('auth')}
-            className="px-4 py-1.5 rounded-full bg-slate-deep text-pure font-semibold shrink-0"
-          >
-            Verify in Account
-          </button>
-        </div>
-      )}
 
       {feedbackMsg && (
         <div className="p-3.5 rounded-xl bg-sky-pale/60 border border-sky-muted text-xs font-semibold text-slate-deep">

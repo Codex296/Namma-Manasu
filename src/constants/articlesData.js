@@ -145,4 +145,39 @@ When you transition into a university hostel:
       'Your hostel room can be intentional space for rest, not just a holding cell.',
     ],
   },
+  {
+    id: 'navigating-family-expectations',
+    title: 'Carrying Two Worlds: Navigating Family Expectations Without Losing Yourself',
+    category: 'Identity & Family Expectations',
+    readTime: '5 min read',
+    publishedDate: 'December 2026',
+    author: 'Student Well-being Editorial Board',
+    summary: 'How to hold love and respect for your family alongside your own boundaries, career pace, and emotional reality—without drowning in guilt.',
+    content: `
+### When Love and Pressure Feel Tangled Together
+
+For many students, family expectations are not cold or unkind—they are wrapped in sacrifice, pride, and worry. Parents and relatives may measure safety through specific degrees, high salaries, or constant academic perfection because that is the clearest path they know.
+
+That can leave you feeling caught between two painful choices: disappoint the people who sacrificed for you, or quietly exhaust yourself trying to fit a script that does not match who you are.
+
+### Common Signs You Are Carrying Too Much Expectation
+
+- Feeling chronic guilt whenever you rest, say no, or take time for something you enjoy.
+- Avoiding phone calls from home because you dread questions about grades, placements, or comparisons with cousins.
+- Hiding struggles with anxiety or burnout so you do not "worry" or "let down" your parents.
+- Feeling like your own interests, pace, or mental health only matter after everyone else is satisfied.
+
+### Practical Ways to Create Breathing Room
+
+1. **Separate Care from Agreement:** You can deeply appreciate your family's care and sacrifice while still recognizing that their timeline or career map may not fit your life.
+2. **Use Gentle, Specific Boundaries:** Instead of debating your whole future in one tense call, set small boundaries: *"I am focusing on my semester work right now—can we talk about placement plans next month?"*
+3. **Share What Is Safe, Keep What Needs Protection:** Not every family member is equipped to understand mental health struggles. It is okay to seek support from a campus counsellor, trusted friend, or helpline first.
+4. **Drop the Comparison Loop:** Every student's path has different starting points, strengths, and invisible struggles. Someone else's milestone does not shrink your worth.
+    `,
+    takeaways: [
+      'Respecting your family does not require erasing your own wellbeing or pace.',
+      'Guilt often appears when you set a healthy boundary for the first time—it does not mean the boundary is wrong.',
+      'You are allowed to seek confidential emotional support outside your family if conversations at home feel overwhelming.',
+    ],
+  },
 ];

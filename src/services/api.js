@@ -15,7 +15,7 @@ export function setClerkTokenGetter(fn) {
 async function request(path, options = {}) {
   const url = `${API_BASE_URL}${path}`;
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 8000);
+  const timeoutId = setTimeout(() => controller.abort(), 12000);
 
   let token = null;
   if (typeof clerkTokenGetter === 'function') {
@@ -48,6 +48,7 @@ async function request(path, options = {}) {
       error.name === 'AbortError'
         ? 'Request timed out. Please check if the FastAPI backend is running.'
         : error.message || 'Backend service unreachable';
+    console.warn(`[API] ${options.method || 'GET'} ${path} failed:`, msg);
     return { ok: false, error: msg };
   }
 }
@@ -96,4 +97,12 @@ export const apiClient = {
   // Buddy Radar
   updateBuddyLocation: (payload) => request('/buddy/location', { method: 'POST', body: JSON.stringify(payload) }),
   scanNearbyBuddies: (payload) => request('/buddy/radar/scan', { method: 'POST', body: JSON.stringify(payload) }),
+
+  // Stories of Hope (User Submissions & Moderation)
+  listPublishedStories: () => request('/stories'),
+  submitStory: (payload) => request('/stories', { method: 'POST', body: JSON.stringify(payload) }),
+  listMyStories: () => request('/stories/mine'),
+  deleteMyStory: (storyId) => request(`/stories/${storyId}`, { method: 'DELETE' }),
+  reportStory: (storyId, payload) =>
+    request(`/stories/${storyId}/report`, { method: 'POST', body: JSON.stringify(payload) }),
 };
