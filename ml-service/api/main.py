@@ -49,7 +49,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[o.strip() for o in ALLOWED_ORIGINS if o.strip()],
+    allow_origins=[o.strip().rstrip("/") for o in ALLOWED_ORIGINS if o.strip()],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -319,10 +319,11 @@ def update_my_buddy_profile(payload: BuddyProfileUpdate, current_user: Dict[str,
     now = now_iso()
     conn = get_conn()
     try:
-        if payload.display_name:
+        clean_display_name = (payload.display_name or "").strip() or current_user["display_name"]
+        if clean_display_name:
             conn.execute(
                 "UPDATE users SET display_name = ? WHERE user_id = ?",
-                (payload.display_name.strip(), current_user["user_id"]),
+                (clean_display_name, current_user["user_id"]),
             )
         conn.execute(
             """
@@ -345,9 +346,9 @@ def update_my_buddy_profile(payload: BuddyProfileUpdate, current_user: Dict[str,
             """,
             (
                 current_user["user_id"],
-                payload.department,
-                payload.year_of_study,
-                payload.avatar_emoji,
+                (payload.department or "").strip(),
+                (payload.year_of_study or "").strip(),
+                (payload.avatar_emoji or "").strip(),
                 payload.short_intro.strip(),
                 json.dumps(payload.interests),
                 json.dumps(payload.buddy_types),
@@ -358,7 +359,24 @@ def update_my_buddy_profile(payload: BuddyProfileUpdate, current_user: Dict[str,
             ),
         )
         conn.commit()
-        return {"status": "saved", "updated_at": now}
+        return {
+            "status": "saved",
+            "updated_at": now,
+            "profile": {
+                "user_id": current_user["user_id"],
+                "display_name": clean_display_name,
+                "college_verified": bool(current_user["college_verified"]),
+                "department": (payload.department or "").strip(),
+                "year_of_study": (payload.year_of_study or "").strip(),
+                "avatar_emoji": (payload.avatar_emoji or "").strip(),
+                "short_intro": payload.short_intro.strip(),
+                "interests": payload.interests,
+                "buddy_types": payload.buddy_types,
+                "interaction_styles": payload.interaction_styles,
+                "availability": payload.availability,
+                "is_discoverable": bool(payload.is_discoverable),
+            },
+        }
     finally:
         conn.close()
 

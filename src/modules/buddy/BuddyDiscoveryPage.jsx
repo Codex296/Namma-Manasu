@@ -13,6 +13,8 @@ export default function BuddyDiscoveryPage({
   outgoingRequests,
   connections,
   onSendRequest,
+  onToggleDiscoverable,
+  onOpenProfile,
 }) {
   const [interestFilter, setInterestFilter] = useState('All');
   const [activityFilter, setActivityFilter] = useState('All');
@@ -43,6 +45,46 @@ export default function BuddyDiscoveryPage({
 
   return (
     <div className="space-y-6">
+      {/* Discoverability Status Banner */}
+      {userProfile && (
+        <div className="p-4 rounded-2xl bg-pure/90 border border-lavender-lilac/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="space-y-0.5">
+            <p className="font-semibold text-slate-deep">
+              {userProfile.is_discoverable
+                ? 'Your profile is currently discoverable to other students.'
+                : 'Your profile is currently hidden from Buddy discovery.'}
+            </p>
+            <p className="text-slate-soft">
+              {userProfile.is_discoverable
+                ? 'Other students can see your public Buddy profile and send you friend requests.'
+                : 'Turn on discoverability so other students can find you and send friend requests.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {onToggleDiscoverable && (
+              <button
+                onClick={() => onToggleDiscoverable(!userProfile.is_discoverable)}
+                className={`px-4 py-1.5 rounded-full font-semibold transition-calm ${
+                  userProfile.is_discoverable
+                    ? 'bg-cloud border border-lavender-lilac text-slate-deep hover:bg-lavender-mist'
+                    : 'bg-slate-deep text-pure hover:bg-slate-soft'
+                }`}
+              >
+                {userProfile.is_discoverable ? 'Pause Discoverability' : 'Turn On Discoverability'}
+              </button>
+            )}
+            {onOpenProfile && (
+              <button
+                onClick={onOpenProfile}
+                className="px-3.5 py-1.5 rounded-full border border-lavender-lilac text-slate-deep font-semibold hover:bg-lavender-mist transition-calm"
+              >
+                Edit Profile
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Filters */}
       <div className="p-5 rounded-2xl bg-pure/90 border border-lavender-lilac/60 grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="space-y-1">
@@ -93,10 +135,10 @@ export default function BuddyDiscoveryPage({
         <div className="p-10 rounded-3xl bg-pure/90 border border-lavender-lilac/70 text-center space-y-2">
           <Users className="w-8 h-8 text-lavender-periwinkle mx-auto" />
           <h3 className="font-display font-semibold text-lg text-slate-deep">
-            No matching verified students found yet
+            No matching students found yet
           </h3>
           <p className="text-xs text-slate-soft max-w-md mx-auto">
-            As other verified students from your college opt in to Buddy discovery, their profiles will appear here.
+            As other students opt in to Buddy discovery, their profiles will appear here.
           </p>
         </div>
       ) : (

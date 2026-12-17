@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   BookHeart,
   Eye,
@@ -27,7 +27,11 @@ export default function JournalPage({ onNavigate, onOpenCrisis, initialTab = 'jo
   const [searchQuery, setSearchQuery] = useState('');
   const [isPrivacyBlur, setIsPrivacyBlur] = useState(false);
   const [journalStatus, setJournalStatus] = useState('');
+  const [journalError, setJournalError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [loadingEntries, setLoadingEntries] = useState(false);
+  const autosaveTimerRef = useRef(null);
+  const lastSavedSnapshotRef = useRef('');
 
   // --- Voluntary Check-In State ---
   const [selectedMood, setSelectedMood] = useState(3);
@@ -50,33 +54,77 @@ export default function JournalPage({ onNavigate, onOpenCrisis, initialTab = 'jo
     loadAccountEntries();
   }, [user]);
 
-  const handleSaveEntry = async (e) => {
-    e.preventDefault();
-    if (!user || !content.trim()) return;
-    setJournalStatus('Saving...');
+  const saveToBackend = async ({ isAuto = false } = {}) => {
+    if (!user) return;
+    const trimmedContent = content.trim();
+    const trimmedTitle = title.trim() || null;
+    if (!trimmedContent) {
+      if (!isAuto) setJournalError('Please write something before saving.');
+      return;
+    }
+
+    const snapshot = `${editingId || 'new'}::${trimmedTitle || ''}::${trimmedContent}`;
+    if (isAuto && snapshot === lastSavedSnapshotRef.current) return;
+
+    setSaving(true);
+    setJournalError('');
+    setJournalStatus(isAuto ? 'Autosaving...' : 'Saving...');
+
     if (editingId) {
-      const res = await apiClient.updateJournal(editingId, { title: title.trim() || null, content: content.trim() });
+      const res = await apiClient.updateJournal(editingId, { title: trimmedTitle, content: trimmedContent });
+      setSaving(false);
       if (res.ok) {
-        setJournalStatus('Entry updated privately.');
-        setEditingId(null);
-        setTitle('');
-        setContent('');
-        loadAccountEntries();
+        lastSavedSnapshotRef.current = `${editingId}::${trimmedTitle || ''}::${trimmedContent}`;
+        setJournalStatus(isAuto ? 'Autosaved privately.' : 'Entry updated privately.');
+        if (!isAuto) {
+          setEditingId(null);
+          setTitle('');
+          setContent('');
+          lastSavedSnapshotRef.current = '';
+        }
+        await loadAccountEntries();
       } else {
-        setJournalStatus(res.error);
+        setJournalStatus('');
+        setJournalError(res.error || 'Could not update journal entry.');
       }
     } else {
-      const res = await apiClient.createJournal({ title: title.trim() || null, content: content.trim() });
+      const res = await apiClient.createJournal({ title: trimmedTitle, content: trimmedContent });
+      setSaving(false);
       if (res.ok) {
-        setJournalStatus('Saved privately to your account.');
-        setTitle('');
-        setContent('');
-        loadAccountEntries();
+        const newId = res.data?.entry?.entry_id || null;
+        setJournalStatus(isAuto ? 'Autosaved privately.' : 'Saved privately to your account.');
+        if (isAuto && newId) {
+          setEditingId(newId);
+          lastSavedSnapshotRef.current = `${newId}::${trimmedTitle || ''}::${trimmedContent}`;
+        } else {
+          setTitle('');
+          setContent('');
+          lastSavedSnapshotRef.current = '';
+        }
+        await loadAccountEntries();
       } else {
-        setJournalStatus(res.error);
+        setJournalStatus('');
+        setJournalError(res.error || 'Could not save journal entry.');
       }
     }
     setTimeout(() => setJournalStatus(''), 3000);
+  };
+
+  useEffect(() => {
+    if (!user || !content.trim()) return;
+    if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+    autosaveTimerRef.current = setTimeout(() => {
+      saveToBackend({ isAuto: true });
+    }, 2000);
+    return () => {
+      if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+    };
+  }, [title, content, user]);
+
+  const handleSaveEntry = async (e) => {
+    e.preventDefault();
+    if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+    await saveToBackend({ isAuto: false });
   };
 
   const handleEditEntry = (entry) => {
@@ -222,6 +270,12 @@ export default function JournalPage({ onNavigate, onOpenCrisis, initialTab = 'jo
                   }`}
                 />
 
+                {journalError && (
+                  <div className="p-3 rounded-xl bg-pastel-pink/70 border border-lavender-lilac text-xs font-semibold text-slate-deep">
+                    {journalError}
+                  </div>
+                )}
+
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   <span className="text-xs text-lavender-periwinkle font-semibold">
                     {journalStatus}
@@ -234,18 +288,20 @@ export default function JournalPage({ onNavigate, onOpenCrisis, initialTab = 'jo
                           setEditingId(null);
                           setTitle('');
                           setContent('');
+                          lastSavedSnapshotRef.current = '';
                         }}
                         className="px-4 py-2 rounded-full border border-lavender-lilac text-xs font-semibold text-slate-soft"
                       >
-                        Cancel Edit
+                        New Entry
                       </button>
                     )}
                     <button
                       type="submit"
-                      className="px-6 py-2.5 rounded-full bg-slate-deep hover:bg-slate-soft text-pure text-xs font-semibold flex items-center space-x-1.5 transition-calm"
+                      disabled={saving}
+                      className="px-6 py-2.5 rounded-full bg-slate-deep hover:bg-slate-soft text-pure text-xs font-semibold flex items-center space-x-1.5 transition-calm disabled:opacity-60"
                     >
                       <Check className="w-3.5 h-3.5" />
-                      <span>{editingId ? 'Update Entry' : 'Save Privately'}</span>
+                      <span>{saving ? 'Saving...' : editingId ? 'Save & Finish' : 'Save Privately'}</span>
                     </button>
                   </div>
                 </div>

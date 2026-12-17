@@ -28,10 +28,12 @@ export default function StudyLifePlanner() {
       'Eat at least one meal a day without looking at study notes or a screen',
     ],
     customBoundary: '',
+    extraNotes: '',
     wakeTime: '07:30',
     sleepTime: '23:30',
   });
 
+  const [savedPlan, setSavedPlan] = useState(null);
   const [savedStatus, setSavedStatus] = useState('');
 
   // Load from localStorage
@@ -39,7 +41,9 @@ export default function StudyLifePlanner() {
     try {
       const saved = localStorage.getItem('namma_manasu_balance_plan');
       if (saved) {
-        setSchedule(JSON.parse(saved));
+        const parsed = JSON.parse(saved);
+        setSchedule((prev) => ({ ...prev, ...parsed }));
+        setSavedPlan(parsed);
       }
     } catch {}
   }, []);
@@ -55,7 +59,12 @@ export default function StudyLifePlanner() {
 
   const handleSave = () => {
     try {
-      localStorage.setItem('namma_manasu_balance_plan', JSON.stringify(schedule));
+      const toSave = {
+        ...schedule,
+        savedAt: new Date().toISOString(),
+      };
+      localStorage.setItem('namma_manasu_balance_plan', JSON.stringify(toSave));
+      setSavedPlan(toSave);
       setSavedStatus('Plan saved privately on your device!');
       setTimeout(() => setSavedStatus(''), 3000);
     } catch {}
@@ -93,10 +102,11 @@ export default function StudyLifePlanner() {
         'At least 45 minutes of daily screen-free cognitive white space',
         'Eat at least one meal a day without looking at study notes or a screen',
       ],
-      customBoundary: '',
-      wakeTime: '07:30',
-      sleepTime: '23:30',
-    });
+        customBoundary: '',
+        extraNotes: '',
+        wakeTime: '07:30',
+        sleepTime: '23:30',
+      });
   };
 
   return (
@@ -364,15 +374,104 @@ export default function StudyLifePlanner() {
               <span className="text-xs text-slate-deep font-medium">{savedStatus}</span>
               <button
                 onClick={handleSave}
-                className="px-5 py-2.5 rounded-xl bg-slate-deep hover:bg-slate-deep text-pure text-xs font-bold transition shadow-calm-sm"
+                className="px-5 py-2.5 rounded-xl bg-slate-deep hover:bg-slate-soft text-pure text-xs font-bold transition shadow-calm-sm"
               >
                 Save Plan Privately
               </button>
             </div>
           </div>
 
+          {/* Extra Notes */}
+          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-lavender-lilac/70 shadow-calm-sm space-y-3">
+            <h3 className="font-display font-bold text-base text-slate-deep">
+              Extra Study & Personal Notes
+            </h3>
+            <p className="text-xs text-slate-soft">
+              Add exam dates, subject priorities, reminders, or anything else you want to keep with your plan.
+            </p>
+            <textarea
+              rows={4}
+              value={schedule.extraNotes || ''}
+              onChange={(e) => setSchedule({ ...schedule, extraNotes: e.target.value })}
+              placeholder="e.g., Focus on DBMS this week, take 15-min walks after 5 PM..."
+              className="w-full p-3 rounded-xl border border-lavender-lilac/70 text-xs bg-cloud leading-relaxed focus:outline-none focus:ring-1 focus:ring-lavender-periwinkle"
+            />
+            <div className="flex justify-end">
+              <button
+                onClick={handleSave}
+                className="px-4 py-2 rounded-xl bg-lavender-mist hover:bg-lavender-lilac text-slate-deep text-xs font-bold transition"
+              >
+                Save Notes & Plan
+              </button>
+            </div>
+          </div>
+
         </div>
 
+      </div>
+
+      {/* Saved Private Study Plan View */}
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-lavender-lilac/70 shadow-calm-sm space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-lavender-lilac/50 pb-4">
+          <div>
+            <h3 className="font-display font-bold text-xl text-slate-deep">
+              Your Saved Private Study Plan
+            </h3>
+            <p className="text-xs text-slate-soft">
+              Stored privately on this device so you can review your daily rhythm and notes anytime.
+            </p>
+          </div>
+          {savedPlan?.savedAt && (
+            <span className="text-[11px] font-semibold text-lavender-deep bg-lavender-mist px-3 py-1 rounded-full self-start sm:self-auto">
+              Last saved: {new Date(savedPlan.savedAt).toLocaleString()}
+            </span>
+          )}
+        </div>
+
+        {!savedPlan ? (
+          <p className="text-xs text-slate-soft">
+            No saved plan yet. Adjust your hours, boundaries, or extra notes above and click <strong>Save Plan Privately</strong> to view your saved summary here.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+            <div className="space-y-2 p-4 rounded-2xl bg-cloud border border-lavender-lilac/50">
+              <h4 className="font-bold text-slate-deep uppercase tracking-wider text-[11px]">
+                Saved Daily Hours
+              </h4>
+              <ul className="space-y-1 text-slate-deep">
+                <li>Sleep & Rest: <strong>{savedPlan.sleepHours}h</strong></li>
+                <li>Classes & Labs: <strong>{savedPlan.classHours}h</strong></li>
+                <li>Focused Study: <strong>{savedPlan.studyHours}h</strong></li>
+                <li>Meals & Social: <strong>{savedPlan.socialMealsHours}h</strong></li>
+                <li>Downtime: <strong>{savedPlan.downtimeHours}h</strong></li>
+              </ul>
+            </div>
+
+            <div className="space-y-2 p-4 rounded-2xl bg-cloud border border-lavender-lilac/50">
+              <h4 className="font-bold text-slate-deep uppercase tracking-wider text-[11px]">
+                Saved Boundaries ({(savedPlan.boundaries || []).length})
+              </h4>
+              {(savedPlan.boundaries || []).length === 0 ? (
+                <p className="text-slate-muted">No boundaries added.</p>
+              ) : (
+                <ul className="space-y-1 text-slate-deep">
+                  {savedPlan.boundaries.map((b, i) => (
+                    <li key={i}>• {b}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="space-y-2 p-4 rounded-2xl bg-cloud border border-lavender-lilac/50">
+              <h4 className="font-bold text-slate-deep uppercase tracking-wider text-[11px]">
+                Saved Extra Notes
+              </h4>
+              <p className="text-slate-deep whitespace-pre-line leading-relaxed">
+                {savedPlan.extraNotes?.trim() ? savedPlan.extraNotes : 'No extra notes saved yet.'}
+              </p>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

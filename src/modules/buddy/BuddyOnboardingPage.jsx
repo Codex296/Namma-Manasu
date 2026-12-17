@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Check, ShieldCheck } from 'lucide-react';
 import {
   INTEREST_OPTIONS,
@@ -21,9 +21,11 @@ export default function BuddyOnboardingPage({ profile, onSaveProfile }) {
   });
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const isDirtyRef = useRef(false);
 
   useEffect(() => {
-    if (profile) {
+    if (profile && !isDirtyRef.current) {
       setForm({
         display_name: profile.display_name || '',
         department: profile.department || '',
@@ -38,7 +40,13 @@ export default function BuddyOnboardingPage({ profile, onSaveProfile }) {
     }
   }, [profile]);
 
+  const updateField = (patch) => {
+    isDirtyRef.current = true;
+    setForm((prev) => ({ ...prev, ...patch }));
+  };
+
   const toggleItem = (field, value) => {
+    isDirtyRef.current = true;
     setForm((prev) => {
       const exists = prev[field].includes(value);
       return {
@@ -50,13 +58,31 @@ export default function BuddyOnboardingPage({ profile, onSaveProfile }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSaving(true);
+    setErrorMsg('');
     setStatusMsg('');
-    const ok = await onSaveProfile(form);
+    if (!form.display_name.trim()) {
+      setErrorMsg('Display name is required.');
+      return;
+    }
+    setSaving(true);
+    const result = await onSaveProfile({
+      ...form,
+      display_name: form.display_name.trim(),
+      department: form.department.trim(),
+      year_of_study: form.year_of_study.trim(),
+      short_intro: form.short_intro.trim(),
+    });
     setSaving(false);
-    if (ok) {
-      setStatusMsg('Profile saved.');
-      setTimeout(() => setStatusMsg(''), 3000);
+    if (result === true || result?.ok) {
+      isDirtyRef.current = false;
+      setStatusMsg(
+        form.is_discoverable
+          ? 'Profile saved. Your profile is now discoverable to other students.'
+          : 'Profile saved. Discoverability is currently off.'
+      );
+      setTimeout(() => setStatusMsg(''), 4000);
+    } else {
+      setErrorMsg(result?.error || 'Could not save your Buddy profile. Please ensure you are signed in and the backend is running.');
     }
   };
 
@@ -65,7 +91,7 @@ export default function BuddyOnboardingPage({ profile, onSaveProfile }) {
       <div className="p-4 rounded-2xl bg-sky-pale/50 border border-sky-muted/60 text-xs text-slate-soft flex items-start space-x-2.5">
         <ShieldCheck className="w-4 h-4 text-lavender-periwinkle shrink-0 mt-0.5" />
         <p>
-          Only approved profile fields are shown to verified students of your college. Private journal entries are never shared or used here.
+          Only approved profile fields are shown to other students in MANASU BUDDY. Private journal entries are never shared or used here.
         </p>
       </div>
 
@@ -79,7 +105,7 @@ export default function BuddyOnboardingPage({ profile, onSaveProfile }) {
               type="text"
               required
               value={form.display_name}
-              onChange={(e) => setForm({ ...form, display_name: e.target.value })}
+              onChange={(e) => updateField({ display_name: e.target.value })}
               className="w-full p-2.5 rounded-xl border border-lavender-lilac text-sm bg-cloud"
             />
           </div>
@@ -88,7 +114,7 @@ export default function BuddyOnboardingPage({ profile, onSaveProfile }) {
             <input
               type="text"
               value={form.department}
-              onChange={(e) => setForm({ ...form, department: e.target.value })}
+              onChange={(e) => updateField({ department: e.target.value })}
               placeholder="e.g. Computer Science"
               className="w-full p-2.5 rounded-xl border border-lavender-lilac text-sm bg-cloud"
             />
@@ -98,7 +124,7 @@ export default function BuddyOnboardingPage({ profile, onSaveProfile }) {
             <input
               type="text"
               value={form.year_of_study}
-              onChange={(e) => setForm({ ...form, year_of_study: e.target.value })}
+              onChange={(e) => updateField({ year_of_study: e.target.value })}
               placeholder="e.g. 2nd Year"
               className="w-full p-2.5 rounded-xl border border-lavender-lilac text-sm bg-cloud"
             />
@@ -111,7 +137,7 @@ export default function BuddyOnboardingPage({ profile, onSaveProfile }) {
             rows={3}
             required
             value={form.short_intro}
-            onChange={(e) => setForm({ ...form, short_intro: e.target.value })}
+            onChange={(e) => updateField({ short_intro: e.target.value })}
             placeholder="Share a little about your interests or what kind of company feels comfortable..."
             className="w-full p-3 rounded-xl border border-lavender-lilac text-sm bg-cloud"
           />
@@ -203,16 +229,22 @@ export default function BuddyOnboardingPage({ profile, onSaveProfile }) {
           <input
             type="checkbox"
             checked={form.is_discoverable}
-            onChange={(e) => setForm({ ...form, is_discoverable: e.target.checked })}
+            onChange={(e) => updateField({ is_discoverable: e.target.checked })}
             className="mt-1 accent-lavender-periwinkle"
           />
           <span className="text-xs text-slate-soft leading-relaxed">
-            <strong className="text-slate-deep">Opt in to be discoverable:</strong> Allow verified students from your college to discover your profile and send friend requests.
+            <strong className="text-slate-deep">Opt in to be discoverable:</strong> Allow other students on MANASU BUDDY to discover your profile and send friend requests.
           </span>
         </label>
       </div>
 
-      <div className="flex items-center justify-between">
+      {errorMsg && (
+        <div className="p-3.5 rounded-xl bg-pastel-pink/70 border border-lavender-lilac text-xs font-semibold text-slate-deep">
+          {errorMsg}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="text-xs font-semibold text-lavender-periwinkle">{statusMsg}</span>
         <button
           type="submit"

@@ -19,7 +19,7 @@ import BuddyMapPage from './BuddyMapPage';
 import BuddyChatPage from './BuddyChatPage';
 
 export default function BuddyHomePage({ onNavigate, onOpenCrisis }) {
-  const { user } = useAuth();
+  const { user, setUser } = useAuth();
   const [activeTab, setActiveTab] = useState('discover'); // 'discover' | 'radar' | 'map' | 'connections' | 'chat' | 'profile'
   const [buddyProfile, setBuddyProfile] = useState(null);
   const [discoverProfiles, setDiscoverProfiles] = useState([]);
@@ -64,11 +64,41 @@ export default function BuddyHomePage({ onNavigate, onOpenCrisis }) {
   const handleSaveProfile = async (form) => {
     const res = await apiClient.updateBuddyProfile(form);
     if (res.ok) {
+      if (res.data?.profile) {
+        setBuddyProfile(res.data.profile);
+        if (user && res.data.profile.display_name && res.data.profile.display_name !== user.display_name) {
+          setUser({ ...user, display_name: res.data.profile.display_name });
+        }
+      }
       await loadBuddyData();
-      return true;
+      return { ok: true };
     }
     setFeedbackMsg(res.error);
-    return false;
+    return { ok: false, error: res.error };
+  };
+
+  const handleToggleDiscoverable = async (nextVal) => {
+    if (!buddyProfile) return;
+    const res = await handleSaveProfile({
+      display_name: buddyProfile.display_name || user?.display_name || 'Student',
+      department: buddyProfile.department || '',
+      year_of_study: buddyProfile.year_of_study || '',
+      avatar_emoji: buddyProfile.avatar_emoji || '',
+      short_intro: buddyProfile.short_intro || '',
+      interests: buddyProfile.interests || [],
+      buddy_types: buddyProfile.buddy_types || [],
+      interaction_styles: buddyProfile.interaction_styles || [],
+      availability: buddyProfile.availability || [],
+      is_discoverable: nextVal,
+    });
+    if (res.ok) {
+      setFeedbackMsg(
+        nextVal
+          ? 'Your Buddy profile is now discoverable to other students.'
+          : 'Your Buddy profile is now hidden from discovery.'
+      );
+      setTimeout(() => setFeedbackMsg(''), 3500);
+    }
   };
 
   const handleSendRequest = async (receiverId, introNote) => {
@@ -223,6 +253,8 @@ export default function BuddyHomePage({ onNavigate, onOpenCrisis }) {
           outgoingRequests={outgoingRequests}
           connections={connections}
           onSendRequest={handleSendRequest}
+          onToggleDiscoverable={handleToggleDiscoverable}
+          onOpenProfile={() => setActiveTab('profile')}
         />
       )}
 

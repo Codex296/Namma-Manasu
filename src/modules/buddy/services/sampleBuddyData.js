@@ -43,45 +43,47 @@ export const AVAILABILITY_OPTIONS = [
   'Evening',
 ];
 
-// Configurable campus map setup (approximate public campus locations, never live GPS)
+// Bangalore Institute of Technology (BIT), K.R. Road, V.V. Puram, Bengaluru
 export const CAMPUS_MAP_CONFIG = {
-  center: [12.9716, 77.5946], // Configurable campus center coordinates
-  zoom: 16,
+  collegeName: 'Bangalore Institute of Technology (BIT)',
+  address: 'K.R. Road, V.V. Puram, Bengaluru, Karnataka 560004',
+  center: [12.9550, 77.5743],
+  zoom: 17,
   spots: [
     {
       id: 'spot-library',
-      name: 'Central Campus Library',
+      name: 'BIT Central Library',
       category: 'Library',
-      description: 'Quiet study tables on the 2nd floor and reading lounge.',
-      coords: [12.9722, 77.5941],
+      description: 'Quiet study tables and reading area inside the main campus.',
+      coords: [12.9552, 77.5741],
     },
     {
-      id: 'spot-cafeteria',
-      name: 'Main Student Cafeteria',
+      id: 'spot-canteen',
+      name: 'BIT Campus Canteen',
       category: 'Cafeteria',
-      description: 'Casual tables for chai, lunch, and relaxed conversations.',
-      coords: [12.9711, 77.5952],
+      description: 'Open student seating for coffee, lunch, and relaxed conversations.',
+      coords: [12.9547, 77.5745],
     },
     {
-      id: 'spot-academic',
+      id: 'spot-quad',
       name: 'Main Academic Block Courtyard',
       category: 'Academic',
-      description: 'Shaded benches between lecture halls.',
-      coords: [12.9719, 77.5955],
+      description: 'Common courtyard and benches between department blocks.',
+      coords: [12.9551, 77.5746],
     },
     {
-      id: 'spot-activity',
-      name: 'Student Activity Center',
+      id: 'spot-auditorium',
+      name: 'Seminar & Auditorium Plaza',
       category: 'Activity Area',
-      description: 'Club rooms, art corner, and indoor games area.',
-      coords: [12.9708, 77.5938],
+      description: 'Open gathering area near the seminar hall and student clubs.',
+      coords: [12.9549, 77.5739],
     },
     {
-      id: 'spot-walkway',
-      name: 'Campus Garden Walkway',
+      id: 'spot-gate',
+      name: 'K.R. Road Main Entrance',
       category: 'Public Spot',
-      description: 'Open public walking path popular for evening strolls.',
-      coords: [12.9725, 77.5950],
+      description: 'Well-lit, busy public campus entrance on K.R. Road.',
+      coords: [12.9554, 77.5743],
     },
   ],
 };
