@@ -765,6 +765,23 @@ class BuddyRadarScanRequest(BaseModel):
     radius_meters: int = Field(1000, ge=100, le=10000)
 
 
+@app.get("/buddy/location")
+def get_buddy_location_status(current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    uid = current_user["user_id"]
+    cutoff = (datetime.now(timezone.utc) - timedelta(minutes=30)).isoformat()
+    conn = get_conn()
+    try:
+        conn.execute("DELETE FROM buddy_locations WHERE updated_at < ?", (cutoff,))
+        conn.commit()
+        row = conn.execute(
+            "SELECT updated_at FROM buddy_locations WHERE user_id = ?",
+            (uid,),
+        ).fetchone()
+        return {"location_enabled": row is not None, "updated_at": row["updated_at"] if row else None}
+    finally:
+        conn.close()
+
+
 @app.post("/buddy/location")
 def update_buddy_location(payload: BuddyLocationUpdate, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
     uid = current_user["user_id"]
@@ -775,24 +792,29 @@ def update_buddy_location(payload: BuddyLocationUpdate, current_user: Dict[str, 
             conn.commit()
             return {"status": "cleared", "location_enabled": False}
 
-        prof = conn.execute("SELECT is_discoverable FROM buddy_profiles WHERE user_id = ?", (uid,)).fetchone()
-        if not prof or not prof["is_discoverable"]:
-            raise HTTPException(status_code=403, detail="Please enable Buddy discoverability in your profile first.")
-
         if payload.lat is None or payload.lng is None:
             raise HTTPException(status_code=400, detail="Latitude and longitude are required.")
 
+        now = now_iso()
+        # Ensure a buddy_profiles row exists for display metadata
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO buddy_profiles (user_id, short_intro, is_discoverable, updated_at)
+            VALUES (?, '', 1, ?)
+            """,
+            (uid, now),
+        )
         conn.execute(
             """
             INSERT INTO buddy_locations (user_id, lat, lng, updated_at)
             VALUES (?, ?, ?, ?)
             ON CONFLICT(user_id) DO UPDATE SET lat = excluded.lat, lng = excluded.lng, updated_at = excluded.updated_at
             """,
-            (uid, payload.lat, payload.lng, now_iso()),
+            (uid, payload.lat, payload.lng, now),
         )
         conn.commit()
         logger.info("Buddy location updated (sharing enabled)")
-        return {"status": "updated", "location_enabled": True}
+        return {"status": "updated", "location_enabled": True, "updated_at": now}
     finally:
         conn.close()
 
@@ -812,9 +834,8 @@ def scan_nearby_buddies(payload: BuddyRadarScanRequest, current_user: Dict[str, 
             SELECT l.user_id, l.lat, l.lng, u.display_name, p.interests_json, p.buddy_types_json
             FROM buddy_locations l
             JOIN users u ON u.user_id = l.user_id
-            JOIN buddy_profiles p ON p.user_id = l.user_id
+            LEFT JOIN buddy_profiles p ON p.user_id = l.user_id
             WHERE l.user_id != ?
-              AND p.is_discoverable = 1
               AND NOT EXISTS (
                   SELECT 1 FROM buddy_blocks b
                   WHERE (b.blocker_id = ? AND b.blocked_id = l.user_id)

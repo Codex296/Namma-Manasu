@@ -90,6 +90,41 @@ export default function BuddyRadarPage({
   const [locationSharing, setLocationSharing] = useState(false);
   const [sharingNotice, setSharingNotice] = useState('');
 
+  useEffect(() => {
+    let mounted = true;
+    apiClient.getBuddyLocationStatus().then((res) => {
+      if (mounted && res.ok && typeof res.data?.location_enabled === 'boolean') {
+        setLocationSharing(res.data.location_enabled);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  // Live auto-refresh nearby buddies every 7s while viewing results
+  useEffect(() => {
+    if (phase !== 'results' || !userCoords) return;
+    const interval = setInterval(async () => {
+      if (locationSharing) {
+        await apiClient.updateBuddyLocation({
+          location_enabled: true,
+          lat: userCoords[0],
+          lng: userCoords[1],
+        });
+      }
+      const res = await apiClient.scanNearbyBuddies({
+        lat: userCoords[0],
+        lng: userCoords[1],
+        radius_meters: radiusMeters,
+      });
+      if (res.ok && res.data?.buddies) {
+        setNearbyBuddies(res.data.buddies);
+      }
+    }, 7000);
+    return () => clearInterval(interval);
+  }, [phase, userCoords, radiusMeters, locationSharing]);
+
   const youAreHereIcon = useMemo(
     () =>
       L.divIcon({
@@ -112,7 +147,15 @@ export default function BuddyRadarPage({
     []
   );
 
-  const runScan = async (overrideRadius = radiusMeters) => {
+  const runScan = async (overrideRadius = radiusMeters, forceShare = locationSharing) => {
+    if (typeof window !== 'undefined' && !window.isSecureContext) {
+      setPhase('error');
+      setErrorMessage(
+        'Browser geolocation requires a secure HTTPS connection (or localhost). If you opened this from another device over http://, use an HTTPS link so your browser can access GPS.'
+      );
+      return;
+    }
+
     if (!navigator.geolocation) {
       setPhase('error');
       setErrorMessage('Geolocation is not supported by your browser. You can still browse Buddy profiles without location.');
@@ -134,7 +177,7 @@ export default function BuddyRadarPage({
       setRecenterTrigger((n) => n + 1);
 
       setStatusText('Checking location-sharing preference...');
-      if (locationSharing && userProfile?.is_discoverable) {
+      if (forceShare) {
         const locRes = await apiClient.updateBuddyLocation({
           location_enabled: true,
           lat,
@@ -146,6 +189,7 @@ export default function BuddyRadarPage({
           setErrorMessage(locRes.error || 'Could not update your location sharing status on the backend.');
           return;
         }
+        setLocationSharing(true);
       }
 
       setStatusText('Searching for nearby students...');
@@ -177,10 +221,6 @@ export default function BuddyRadarPage({
   const handleToggleLocationSharing = async () => {
     const next = !locationSharing;
     setSharingNotice('');
-    if (next && (!userProfile || !userProfile.is_discoverable)) {
-      setSharingNotice('Enable Buddy discoverability in My Profile & Privacy first to share your location.');
-      return;
-    }
 
     if (!next) {
       setLocationSharing(false);
@@ -190,6 +230,13 @@ export default function BuddyRadarPage({
       } else {
         setSharingNotice('Location sharing stopped. You are no longer visible on Buddy Radar.');
       }
+      return;
+    }
+
+    if (typeof window !== 'undefined' && !window.isSecureContext) {
+      setSharingNotice(
+        'Browser geolocation requires HTTPS (or localhost). Open the app over HTTPS to share your live location.'
+      );
       return;
     }
 
@@ -370,6 +417,20 @@ export default function BuddyRadarPage({
       {phase === 'results' && (
         <div className="space-y-6">
           {/* Controls Bar */}
+          {!locationSharing && (
+            <div className="p-3.5 rounded-2xl bg-lavender-mist/70 border border-lavender-lilac flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-deep">
+              <span>
+                You are scanning privately. Turn on location sharing so nearby friends can see you on their Radar too.
+              </span>
+              <button
+                onClick={handleToggleLocationSharing}
+                className="px-4 py-1.5 rounded-full bg-slate-deep text-pure font-semibold shrink-0"
+              >
+                Share My Location
+              </button>
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-pure/90 border border-lavender-lilac/70">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="font-semibold text-slate-deep">

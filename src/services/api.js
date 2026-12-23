@@ -4,7 +4,13 @@
  * Never stores passwords or secret keys in frontend code.
  */
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/+$/, '');
+const ENV_API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+const isLocalEnvUrl =
+  !ENV_API_BASE ||
+  ENV_API_BASE.startsWith('http://localhost') ||
+  ENV_API_BASE.startsWith('http://127.0.0.1');
+// In Vite dev mode, proxy /api -> FastAPI (127.0.0.1:8000) so LAN/mobile/tunnel devices reach the same backend without CORS issues.
+const API_BASE_URL = import.meta.env.DEV && isLocalEnvUrl ? '/api' : ENV_API_BASE || 'http://localhost:8000';
 
 let clerkTokenGetter = null;
 
@@ -95,6 +101,7 @@ export const apiClient = {
   markNotificationsRead: () => request('/notifications/read', { method: 'POST' }),
 
   // Buddy Radar
+  getBuddyLocationStatus: () => request('/buddy/location'),
   updateBuddyLocation: (payload) => request('/buddy/location', { method: 'POST', body: JSON.stringify(payload) }),
   scanNearbyBuddies: (payload) => request('/buddy/radar/scan', { method: 'POST', body: JSON.stringify(payload) }),
 

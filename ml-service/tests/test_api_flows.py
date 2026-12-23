@@ -166,21 +166,30 @@ def test_two_user_buddy_radar_without_college_verification():
     assert any(p["id"] == "radar_user_2" for p in disc)
 
     # Account 1 and Account 2 share nearby coordinates (~220m apart); Account 3 is >15km away
+    # Also test a 4th user who goes straight to Radar without saving a profile first
+    u4_tok = make_clerk_jwt("radar_user_4", "Kiran")
+    h4 = {"Authorization": f"Bearer {u4_tok}"}
     lat1, lng1 = 12.971642, 77.594566
     lat2, lng2 = 12.973510, 77.595120
     assert client.post("/buddy/location", json={"location_enabled": True, "lat": lat1, "lng": lng1}, headers=h1).status_code == 200
     assert client.post("/buddy/location", json={"location_enabled": True, "lat": lat2, "lng": lng2}, headers=h2).status_code == 200
     assert client.post("/buddy/location", json={"location_enabled": True, "lat": 13.1500, "lng": 77.6500}, headers=h3).status_code == 200
+    assert client.post("/buddy/location", json={"location_enabled": True, "lat": lat1, "lng": lng1}, headers=h4).status_code == 200
+    assert client.get("/buddy/location", headers=h4).json()["location_enabled"] is True
 
-    # Account 2 scans 1 km -> discovers Account 1, excludes self and out-of-range Account 3
+    # Account 2 scans 1 km -> discovers Account 1 and Account 4, excludes self and out-of-range Account 3
     scan2 = client.post("/buddy/radar/scan", json={"lat": lat2, "lng": lng2, "radius_meters": 1000}, headers=h2)
     assert scan2.status_code == 200
     buddies2 = scan2.json()["buddies"]
-    assert len(buddies2) == 1
-    assert buddies2[0]["id"] == "radar_user_1"
-    assert buddies2[0]["displayName"] == "Aarav"
-    assert buddies2[0]["approxLat"] != lat1  # Rounded approximate location only
-    assert 100 <= buddies2[0]["approxDistanceMeters"] <= 400
+    assert {b["id"] for b in buddies2} == {"radar_user_1", "radar_user_4"}
+    u1_entry = next(b for b in buddies2 if b["id"] == "radar_user_1")
+    assert u1_entry["displayName"] == "Aarav"
+    assert u1_entry["approxLat"] != lat1  # Rounded approximate location only
+    assert 100 <= u1_entry["approxDistanceMeters"] <= 400
+
+    # Clean up Account 4 before mutual discovery checks
+    assert client.post("/buddy/location", json={"location_enabled": False}, headers=h4).status_code == 200
+    assert client.get("/buddy/location", headers=h4).json()["location_enabled"] is False
 
     # Mutual discovery: Account 1 scans 1 km -> discovers Account 2
     scan1 = client.post("/buddy/radar/scan", json={"lat": lat1, "lng": lng1, "radius_meters": 1000}, headers=h1)
