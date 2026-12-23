@@ -73,12 +73,14 @@ export const apiClient = {
   getMe: () => request('/auth/me'),
   updateAccountProfile: (payload) => request('/auth/profile', { method: 'PATCH', body: JSON.stringify(payload) }),
 
-  // Account-Isolated Private Journal
+  // Account-Isolated Private Journal & Mood Check-ins
   listJournal: () => request('/journal'),
   createJournal: (payload) => request('/journal', { method: 'POST', body: JSON.stringify(payload) }),
   updateJournal: (id, payload) => request(`/journal/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   deleteJournal: (id) => request(`/journal/${id}`, { method: 'DELETE' }),
   exportJournal: () => request('/journal/export'),
+  listMoodCheckins: () => request('/mood-checkins'),
+  saveMoodCheckin: (payload) => request('/mood-checkins', { method: 'POST', body: JSON.stringify(payload) }),
 
   // Real MANASU BUDDY
   getBuddyProfile: () => request('/buddy/profile'),

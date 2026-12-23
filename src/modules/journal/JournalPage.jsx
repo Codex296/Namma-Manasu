@@ -10,6 +10,9 @@ import {
   Edit3,
   Check,
   AlertCircle,
+  ChevronLeft,
+  ChevronRight,
+  Calendar,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { apiClient } from '../../services/api';
@@ -33,9 +36,100 @@ export default function JournalPage({ onNavigate, onOpenCrisis, initialTab = 'jo
   const autosaveTimerRef = useRef(null);
   const lastSavedSnapshotRef = useRef('');
 
-  // --- Voluntary Check-In State ---
+  // --- Voluntary Check-In & Mood Calendar State ---
   const [selectedMood, setSelectedMood] = useState(3);
   const [checkinSaved, setCheckinSaved] = useState('');
+  const [moodHistory, setMoodHistory] = useState({}); // { 'YYYY-MM-DD': score }
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  });
+
+  const formatDateKey = (d) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+  const todayKey = formatDateKey(new Date());
+
+  const loadMoodCheckins = async () => {
+    let localMap = {};
+    try {
+      const raw = localStorage.getItem('namma_manasu_mood_checkins');
+      if (raw) localMap = JSON.parse(raw);
+    } catch {}
+
+    if (user) {
+      const res = await apiClient.listMoodCheckins();
+      if (res.ok && Array.isArray(res.data?.checkins)) {
+        const remoteMap = {};
+        for (const item of res.data.checkins) {
+          remoteMap[item.checkin_date] = item.mood_score;
+        }
+        setMoodHistory({ ...localMap, ...remoteMap });
+        return;
+      }
+    }
+    setMoodHistory(localMap);
+  };
+
+  const handleSaveMoodCheckin = async () => {
+    const targetDate = selectedCalendarDate || todayKey;
+    const updated = { ...moodHistory, [targetDate]: selectedMood };
+    setMoodHistory(updated);
+    try {
+      localStorage.setItem('namma_manasu_mood_checkins', JSON.stringify(updated));
+    } catch {}
+
+    if (user) {
+      const res = await apiClient.saveMoodCheckin({
+        checkin_date: targetDate,
+        mood_score: selectedMood,
+      });
+      if (!res.ok) {
+        setCheckinSaved('Saved locally on this device (sign in or check backend to sync).');
+        setTimeout(() => setCheckinSaved(''), 3500);
+        return;
+      }
+    }
+    setCheckinSaved('Check-in saved. Take care of yourself today.');
+    setTimeout(() => setCheckinSaved(''), 3000);
+  };
+
+  const getWeeklyReflection = () => {
+    const scores = [];
+    const now = new Date();
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const key = formatDateKey(d);
+      if (moodHistory[key]) scores.push(moodHistory[key]);
+    }
+    if (scores.length === 0) {
+      return {
+        tone: 'neutral',
+        text: 'Whenever you feel ready to check in, your past moods will gently appear here.',
+      };
+    }
+    const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+    if (avg <= 2.2) {
+      return {
+        tone: 'heavy',
+        text: 'This past week has carried a lot of heavy moments. Please be gentle with yourself—you do not have to carry everything alone, and reaching out to a trusted friend, counsellor, or helpline is always okay.',
+      };
+    }
+    if (avg <= 3.4) {
+      return {
+        tone: 'mixed',
+        text: "You've had some tiring or mixed days this week. Getting through each day at your own pace still counts—remember to protect small moments of rest.",
+      };
+    }
+    return {
+      tone: 'steady',
+      text: 'Things have felt a bit steadier or gentler over the past week. Notice what helped bring you breathing room, and keep caring for yourself at your own pace.',
+    };
+  };
 
   const loadAccountEntries = async () => {
     if (!user) {
@@ -52,6 +146,7 @@ export default function JournalPage({ onNavigate, onOpenCrisis, initialTab = 'jo
 
   useEffect(() => {
     loadAccountEntries();
+    loadMoodCheckins();
   }, [user]);
 
   const saveToBackend = async ({ isAuto = false } = {}) => {
@@ -393,63 +488,170 @@ export default function JournalPage({ onNavigate, onOpenCrisis, initialTab = 'jo
         </div>
       )}
 
-      {activeTab === 'checkin' && (
-        <section className="p-6 sm:p-8 rounded-3xl bg-pure/95 border border-lavender-lilac/70 shadow-calm-sm space-y-6">
-          <div className="space-y-1">
-            <h2 className="font-display font-semibold text-xl text-slate-deep">
-              How are you feeling today?
-            </h2>
-            <p className="text-xs text-slate-soft">
-              A gentle check-in just for you. You can skip anything you don't want to answer.
-            </p>
-          </div>
+      {activeTab === 'checkin' && (() => {
+        const year = calendarMonth.getFullYear();
+        const month = calendarMonth.getMonth();
+        const firstDayOfWeek = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const monthLabel = calendarMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        const weeklyReflection = getWeeklyReflection();
+        const selectedDayScore = moodHistory[selectedCalendarDate];
+        const selectedDayMood = MOOD_LEVELS.find((m) => m.score === selectedDayScore);
 
-          <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
-            {MOOD_LEVELS.map((level) => (
-              <button
-                key={level.score}
-                onClick={() => setSelectedMood(level.score)}
-                className={`p-4 rounded-2xl border text-center transition-calm space-y-1 ${
-                  selectedMood === level.score
-                    ? 'border-slate-deep bg-lavender-mist'
-                    : 'border-lavender-lilac/60 bg-cloud hover:bg-pure'
-                }`}
-              >
-                <span className="text-2xl block">{level.emoji}</span>
-                <span className="text-xs font-semibold text-slate-deep block">{level.label}</span>
-              </button>
-            ))}
-          </div>
-
-          {selectedMood === 1 && (
-            <div className="p-4 rounded-2xl bg-pastel-pink/50 border border-lavender-lilac flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-deep">
-              <div className="flex items-center space-x-2">
-                <AlertCircle className="w-4 h-4 text-lavender-periwinkle shrink-0" />
-                <span>You don't have to carry this alone. Verified 24/7 support is available right now.</span>
+        return (
+          <div className="space-y-6">
+            <section className="p-6 sm:p-8 rounded-3xl bg-pure/95 border border-lavender-lilac/70 shadow-calm-sm space-y-6">
+              <div className="space-y-1">
+                <h2 className="font-display font-semibold text-xl text-slate-deep">
+                  How are you feeling {selectedCalendarDate === todayKey ? 'today' : `on ${selectedCalendarDate}`}?
+                </h2>
+                <p className="text-xs text-slate-soft">
+                  A gentle check-in just for you. You can skip anything you don't want to answer.
+                </p>
               </div>
-              <button
-                onClick={onOpenCrisis}
-                className="px-4 py-2 rounded-full bg-slate-deep text-pure font-semibold shrink-0"
-              >
-                Get Help Now
-              </button>
-            </div>
-          )}
 
-          <div className="flex items-center justify-between pt-2">
-            <span className="text-xs text-lavender-periwinkle font-semibold">{checkinSaved}</span>
-            <button
-              onClick={() => {
-                setCheckinSaved('Check-in noted. Take care of yourself today.');
-                setTimeout(() => setCheckinSaved(''), 3000);
-              }}
-              className="px-6 py-2.5 rounded-full bg-slate-deep text-pure text-xs font-semibold"
-            >
-              Save Check-In
-            </button>
+              <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
+                {MOOD_LEVELS.map((level) => (
+                  <button
+                    key={level.score}
+                    onClick={() => setSelectedMood(level.score)}
+                    className={`p-4 rounded-2xl border text-center transition-calm space-y-1 ${
+                      selectedMood === level.score
+                        ? 'border-slate-deep bg-lavender-mist'
+                        : 'border-lavender-lilac/60 bg-cloud hover:bg-pure'
+                    }`}
+                  >
+                    <span className="text-2xl block">{level.emoji}</span>
+                    <span className="text-xs font-semibold text-slate-deep block">{level.label}</span>
+                  </button>
+                ))}
+              </div>
+
+              {selectedMood === 1 && (
+                <div className="p-4 rounded-2xl bg-pastel-pink/50 border border-lavender-lilac flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-deep">
+                  <div className="flex items-center space-x-2">
+                    <AlertCircle className="w-4 h-4 text-lavender-periwinkle shrink-0" />
+                    <span>You don't have to carry this alone. Verified 24/7 support is available right now.</span>
+                  </div>
+                  <button
+                    onClick={onOpenCrisis}
+                    className="px-4 py-2 rounded-full bg-slate-deep text-pure font-semibold shrink-0"
+                  >
+                    Get Help Now
+                  </button>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between pt-2">
+                <span className="text-xs text-lavender-periwinkle font-semibold">{checkinSaved}</span>
+                <button
+                  onClick={handleSaveMoodCheckin}
+                  className="px-6 py-2.5 rounded-full bg-slate-deep text-pure text-xs font-semibold"
+                >
+                  Save Check-In
+                </button>
+              </div>
+            </section>
+
+            {/* Past Moods Calendar + Weekly Reflection */}
+            <section className="p-6 sm:p-8 rounded-3xl bg-pure/95 border border-lavender-lilac/70 shadow-calm-sm space-y-5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center space-x-2">
+                  <Calendar className="w-4 h-4 text-lavender-periwinkle" />
+                  <h3 className="font-display font-semibold text-lg text-slate-deep">
+                    Past Moods
+                  </h3>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <button
+                    type="button"
+                    onClick={() => setCalendarMonth(new Date(year, month - 1, 1))}
+                    aria-label="Previous month"
+                    className="p-1.5 rounded-full border border-lavender-lilac/60 hover:bg-lavender-mist text-slate-deep"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <span className="text-xs font-semibold text-slate-deep min-w-[120px] text-center">
+                    {monthLabel}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setCalendarMonth(new Date(year, month + 1, 1))}
+                    aria-label="Next month"
+                    className="p-1.5 rounded-full border border-lavender-lilac/60 hover:bg-lavender-mist text-slate-deep"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-slate-muted">
+                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
+                  <div key={d} className="py-1">{d}</div>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-7 gap-1.5">
+                {Array.from({ length: firstDayOfWeek }).map((_, idx) => (
+                  <div key={`empty-${idx}`} className="h-12 sm:h-14" />
+                ))}
+                {Array.from({ length: daysInMonth }).map((_, idx) => {
+                  const dayNum = idx + 1;
+                  const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+                  const score = moodHistory[dateKey];
+                  const mood = MOOD_LEVELS.find((m) => m.score === score);
+                  const isToday = dateKey === todayKey;
+                  const isSelected = dateKey === selectedCalendarDate;
+
+                  return (
+                    <button
+                      key={dateKey}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCalendarDate(dateKey);
+                        if (score) setSelectedMood(score);
+                      }}
+                      title={mood ? `${dateKey}: ${mood.label}` : dateKey}
+                      className={`h-12 sm:h-14 rounded-xl border flex flex-col items-center justify-center transition-calm ${
+                        isSelected
+                          ? 'border-slate-deep bg-lavender-mist/80'
+                          : isToday
+                          ? 'border-lavender-periwinkle bg-sky-pale/40'
+                          : 'border-lavender-lilac/40 bg-cloud/70 hover:bg-lavender-mist/40'
+                      }`}
+                    >
+                      <span className="text-[11px] font-semibold text-slate-deep">{dayNum}</span>
+                      <span className="text-sm leading-none mt-0.5">
+                        {mood ? mood.emoji : <span className="text-[10px] text-slate-muted">·</span>}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {selectedDayMood && (
+                <p className="text-xs text-slate-soft">
+                  <strong>{selectedCalendarDate}:</strong> {selectedDayMood.emoji} {selectedDayMood.label}
+                </p>
+              )}
+
+              {/* Past-Week Reflection Message */}
+              <div className="p-4 rounded-2xl bg-sky-pale/50 border border-sky-muted/60 text-xs sm:text-sm text-slate-deep leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p>{weeklyReflection.text}</p>
+                {weeklyReflection.tone === 'heavy' && (
+                  <button
+                    type="button"
+                    onClick={onOpenCrisis}
+                    className="px-4 py-1.5 rounded-full bg-slate-deep text-pure text-xs font-semibold shrink-0 self-start sm:self-auto"
+                  >
+                    Find Support
+                  </button>
+                )}
+              </div>
+            </section>
           </div>
-        </section>
-      )}
+        );
+      })()}
     </div>
   );
 }

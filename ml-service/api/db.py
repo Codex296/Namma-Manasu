@@ -158,7 +158,17 @@ def init_db():
                 created_at TEXT NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS mood_checkins (
+                checkin_id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+                checkin_date TEXT NOT NULL,
+                mood_score INTEGER NOT NULL,
+                updated_at TEXT NOT NULL,
+                UNIQUE(user_id, checkin_date)
+            );
+
             CREATE INDEX IF NOT EXISTS idx_journal_user ON journal_entries(user_id, updated_at);
+            CREATE INDEX IF NOT EXISTS idx_mood_user_date ON mood_checkins(user_id, checkin_date);
             CREATE INDEX IF NOT EXISTS idx_requests_receiver ON buddy_requests(receiver_id, status);
             CREATE INDEX IF NOT EXISTS idx_messages_conn ON buddy_messages(connection_id, sent_at);
             CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(user_id, is_read, created_at);

@@ -223,6 +223,46 @@ def export_journal_entries(current_user: Dict[str, Any] = Depends(get_current_cl
         conn.close()
 
 
+class MoodCheckinSave(BaseModel):
+    checkin_date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
+    mood_score: int = Field(..., ge=1, le=5)
+
+
+@app.get("/mood-checkins")
+def list_mood_checkins(current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    conn = get_conn()
+    try:
+        rows = conn.execute(
+            "SELECT checkin_date, mood_score, updated_at FROM mood_checkins WHERE user_id = ? ORDER BY checkin_date DESC",
+            (current_user["user_id"],),
+        ).fetchall()
+        return {"checkins": [dict(r) for r in rows]}
+    finally:
+        conn.close()
+
+
+@app.post("/mood-checkins")
+def save_mood_checkin(payload: MoodCheckinSave, current_user: Dict[str, Any] = Depends(get_current_clerk_user)):
+    now = now_iso()
+    checkin_id = f"mood_{uuid.uuid4().hex[:12]}"
+    conn = get_conn()
+    try:
+        conn.execute(
+            """
+            INSERT INTO mood_checkins (checkin_id, user_id, checkin_date, mood_score, updated_at)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(user_id, checkin_date) DO UPDATE SET
+                mood_score = excluded.mood_score,
+                updated_at = excluded.updated_at
+            """,
+            (checkin_id, current_user["user_id"], payload.checkin_date, payload.mood_score, now),
+        )
+        conn.commit()
+        return {"status": "saved", "checkin_date": payload.checkin_date, "mood_score": payload.mood_score}
+    finally:
+        conn.close()
+
+
 # =============================================================================
 # Real MANASU BUDDY Endpoints (Profiles, Discovery, Requests, Chat, Safety)
 # =============================================================================
